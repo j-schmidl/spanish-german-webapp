@@ -1,1 +1,77 @@
-# spanish-german-webapp
+# Vokabeln
+
+Karteikarten für Spanisch und Französisch mit Deutsch, gebaut fürs Handy. Eine statische Seite ohne Build-Schritt und ohne fremde Ressourcen: `index.html` im Browser öffnen genügt.
+
+## Lernen
+
+**Hot-Rotation statt Karteikasten.** Gelernt wird aus einer kleinen Arbeitsmenge (Vorgabe 20 Karten), nicht aus einer Warteschlange, die immer länger wird.
+
+- **Kann ich:** Die Karte verlässt die Rotation sofort und kommt von selbst nicht wieder.
+- **Nochmal:** Die Karte kommt nach drei anderen wieder.
+- **Überspringen:** Die Karte geht ans Ende, ohne Bewertung.
+- **Rückgängig** nimmt die letzte Bewertung zurück, auch per Taste Z.
+- **Nachschub:** Wird die Rotation kleiner als eingestellt, rücken neue Karten nach, erst die eigenen (die neuesten zuerst), dann der Grundwortschatz von oben. Selbst Hineingelegtes kommt immer dazu, auch über die eingestellte Größe hinaus.
+
+**Stapel öffnen** für einen Durchgang wie früher:
+
+- **Neueste N:** zuerst die eigenen Vokabeln, dann der Grundwortschatz von unten.
+- **Nr. von bis:** Positionen in der Gesamtliste. Mit „Alle als gekonnt“ markierst du einen Bereich, den du schon kannst, auf einmal.
+- **Gekonnte wiederholen:** die am längsten gekonnten zuerst.
+- **Eigene.**
+
+Im Stapel legt „Nochmal“ die Karte in die Hot-Rotation. Am Ende lassen sich die Nochmal-Karten oder der ganze Stapel wiederholen.
+
+Tasten am Rechner: Leertaste dreht um, ← nochmal, → kann ich, ↓ überspringen, Z rückgängig, Esc beendet.
+
+## Eintragen
+
+Unterwegs gehörte Wörter trägst du unter „Eintragen“ ein:
+
+- **Eine Seite reicht**, die Übersetzung kannst du später ergänzen. Bis dahin steht die Karte in der Liste unter „Ohne Übersetzung“.
+- **Vollständige Karten** kommen ganz oben in die Hot-Rotation.
+- **Schon vorhanden?** Gibt es das Wort schon, zeigt die App den Eintrag. Mit einem Tipp legst du die vorhandene Karte in die Rotation. Artikel, Akzente und Groß- und Kleinschreibung zählen dabei nicht.
+
+## Liste
+
+Die Liste ist durchsuchbar, in beiden Sprachen und auch ohne Akzente („manana“ findet „mañana“).
+
+- **Filter:** Hot, Neu, Gekonnt, Eigene, Ohne Übersetzung.
+- **Status:** Je Karte von Hand setzbar, oder für alle angezeigten auf einmal, mit Rückgängig.
+- **Eigene Vokabeln:** ändern oder löschen.
+
+## Daten
+
+- **Speicherort:** Eigene Vokabeln und Lernstand liegen im Browser (`localStorage`), je Sprache getrennt. Sie kommen nie in dieses Repo.
+- **Sicherung:** Unter „Liste“ herunterladen und auf einem anderen Gerät einlesen. Beim Einlesen gewinnt je Karte der neuere Stand, nichts wird überschrieben. Gelöschte Karten bleiben als Grabstein mit Zeitstempel stehen, damit sie nicht zurückkommen.
+- **Zwei offene Tabs** führen ihre Stände zusammen, statt sich zu überschreiben.
+- **Grundwortschatz:** `vocabulary.js`. Jeder Eintrag hat eine feste ID (`g1` …). Sie ist der Schlüssel für den Lernstand und wird nie geändert oder neu vergeben.
+
+Format des gespeicherten Dokuments: Kopf von [js/model.js](js/model.js).
+
+## Eingebettet betreiben
+
+Die App kann in einer anderen Seite eingebettet laufen. Die Elternseite übernimmt dann Anmeldung und Speicher, die App sieht kein Token.
+
+- **Abgleich:** Die App arbeitet immer mit ihrer lokalen Kopie und gleicht per `postMessage` mit der Elternseite ab. Antwortet diese nicht, bleibt die App benutzbar und holt den Abgleich nach. Die Nachrichten beschreibt der Kopf von [js/sync.js](js/sync.js).
+- **Einstellungen:** stehen in [js/config.js](js/config.js) und werden beim Ausliefern ersetzt.
+  - `parentOrigin`: die Herkunft der Elternseite. Nur von dort nimmt die App Nachrichten an, und nur dorthin schickt sie welche.
+  - `embedOnly`: Die ausgelieferte App startet nur eingebettet. Lokal (Datei, localhost) läuft sie immer allein.
+
+Die Seite kommt ohne Inline-Skripte und Inline-Styles aus und läuft daher unter einer strengen Content-Security-Policy (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'`).
+
+## Entwickeln
+
+```sh
+npm test    # Lernlogik, Speicher und Abgleich, mit node:test (Node 22), ohne Abhängigkeiten
+```
+
+| Datei | Inhalt |
+|---|---|
+| `index.html`, `styles.css` | Seite und Gestaltung |
+| `js/app.js` | Oberfläche |
+| `js/model.js` | Lernlogik: Hot-Rotation, Stapel, eigene Vokabeln, Zusammenführen |
+| `js/store.js` | Speicher im Browser, mit Versionsnummer |
+| `js/sync.js` | Abgleich mit einer einbettenden Seite |
+| `js/config.js` | Einstellungen für den Betrieb |
+| `vocabulary.js` | Grundwortschatz Deutsch, Spanisch, Französisch |
+| `tests/` | Tests |
