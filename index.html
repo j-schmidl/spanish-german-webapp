@@ -102,6 +102,11 @@
     </section>
 
     <section id="view-eintragen" aria-label="Eintragen" hidden>
+      <div class="panel" id="login-needed" hidden>
+        <h2>Nur angemeldet</h2>
+        <p>Eigene Vokabeln eintragen, ändern und einlesen geht nur angemeldet. Lernen geht auch so.</p>
+        <p><a class="btn btn-primary" id="login-link" href="#">Anmelden</a></p>
+      </div>
       <form id="add-form" class="panel" autocomplete="off">
         <h2 id="add-title">Vokabel eintragen</h2>
         <label class="field"><span id="add-word-label">Spanisch</span>
@@ -164,7 +169,7 @@
         <p class="hint" id="backup-hint">Eigene Vokabeln und Lernstand liegen nur in diesem Browser. Mit einer Sicherung bringst du sie auf ein anderes Gerät. Beim Einlesen gewinnt je Karte der neuere Stand, nichts wird überschrieben.</p>
         <div class="deck">
           <button type="button" class="btn" id="export">Sicherung herunterladen</button>
-          <label class="btn" for="import">Sicherung einlesen</label>
+          <label class="btn" for="import" id="import-label">Sicherung einlesen</label>
           <input type="file" id="import" accept=".json,application/json" class="visually-hidden">
         </div>
       </div>
@@ -173,12 +178,6 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-<div class="embed-only" id="embed-only" hidden>
-  <h1>Vokabeln</h1>
-  <p>Diese App läuft nur eingebettet, nach der Anmeldung.</p>
-  <p id="embed-only-go" hidden><a class="btn btn-primary" id="embed-only-link" href="#">Zur Anmeldung</a></p>
-</div>
 
 <noscript>Diese Seite braucht JavaScript.</noscript>
 <script src="js/config.js"></script>

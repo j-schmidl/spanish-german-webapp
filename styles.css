@@ -116,9 +116,6 @@ h2 { font-size: 1.0625rem; margin: 0 0 10px; }
 .sync { margin: -8px 0 12px; color: var(--muted); font-size: .8125rem; text-align: center; }
 .sync[data-status="getrennt"] { color: var(--open); }
 
-.embed-only { max-width: 420px; margin: 20vh auto 0; padding: 0 16px; text-align: center; }
-.embed-only h1 { margin-bottom: 12px; }
-
 /* ---------- Bausteine ---------- */
 
 .panel {

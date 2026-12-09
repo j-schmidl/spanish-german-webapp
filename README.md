@@ -54,8 +54,9 @@ Die App kann in einer anderen Seite eingebettet laufen. Die Elternseite übernim
 
 - **Abgleich:** Die App arbeitet immer mit ihrer lokalen Kopie und gleicht per `postMessage` mit der Elternseite ab. Antwortet diese nicht, bleibt die App benutzbar und holt den Abgleich nach. Die Nachrichten beschreibt der Kopf von [js/sync.js](js/sync.js).
 - **Einstellungen:** stehen in [js/config.js](js/config.js) und werden beim Ausliefern ersetzt.
-  - `parentOrigin`: die Herkunft der Elternseite. Nur von dort nimmt die App Nachrichten an, und nur dorthin schickt sie welche.
-  - `embedOnly`: Die ausgelieferte App startet nur eingebettet. Lokal (Datei, localhost) läuft sie immer allein.
+  - `parentOrigin`: die Herkunft der Elternseite, ohne Pfad und ohne Schrägstrich am Ende. Nur von dort nimmt die App Nachrichten an, und nur dorthin schickt sie welche.
+  - `loginUrl`: Ziel des Links „Anmelden“. Leer: `parentOrigin`.
+- **Nur angemeldet eintragen:** Ist `parentOrigin` gesetzt und wird die App allein aufgerufen, kann man nur lernen. Eigene Vokabeln eintragen, ändern, löschen und eine Sicherung einlesen geht dann nur eingebettet, also angemeldet. Herunterladen geht immer. Ohne `parentOrigin` gibt es keine Anmeldung, und alles ist frei.
 
 Die Seite kommt ohne Inline-Skripte und Inline-Styles aus und läuft daher unter einer strengen Content-Security-Policy (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'`).
 

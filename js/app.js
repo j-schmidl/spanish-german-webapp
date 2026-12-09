@@ -12,9 +12,12 @@
   const STATUS_LABEL = { new: 'Neu', hot: 'Hot', known: 'Gekonnt' };
   const FILTER_LABEL = { all: 'Alle', hot: 'Hot', new: 'Neu', known: 'Gekonnt', own: 'Eigene', incomplete: 'Ohne Übersetzung' };
   const VIEWS = ['lernen', 'eintragen', 'liste'];
-  const CONFIG = { parentOrigin: '', embedOnly: false, ...(window.VokabelConfig || {}) };
-  const IS_LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const CONFIG = { parentOrigin: '', loginUrl: '', ...(window.VokabelConfig || {}) };
   const EMBEDDED = window.parent !== window;
+  // Gibt es eine einbettende Seite mit Anmeldung, kann man allein aufgerufen nur lernen. Eigene
+  // Vokabeln eintragen, ändern, löschen und einlesen geht dann nur eingebettet, also angemeldet.
+  const LOCKED = !!CONFIG.parentOrigin && !EMBEDDED;
+  const LOCKED_TEXT = 'Eigene Vokabeln eintragen, ändern und einlesen geht nur angemeldet.';
 
   let storage = null;
   try { storage = window.localStorage; } catch (err) { storage = null; }
@@ -55,6 +58,13 @@
 
   function cardMap() {
     return new Map(M.cardsFor(state, VOCAB, lang()).map((card) => [card.id, card]));
+  }
+
+  // Für alles, was eigene Vokabeln anlegt oder ändert: gesperrt, wenn allein aufgerufen.
+  function refuseLocked() {
+    if (!LOCKED) return false;
+    toast(LOCKED_TEXT);
+    return true;
   }
 
   /* ---------- Speichern ---------- */
@@ -207,7 +217,7 @@
     $('hot-hint').textContent = `Die Hot-Rotation füllt sich bis ${state.settings.hotSize} Karten selbst auf: `
       + 'erst deine eigenen Vokabeln, die neuesten zuerst, dann der Grundwortschatz von oben. '
       + '„Kann ich“ nimmt eine Karte heraus, sie kommt nicht von selbst wieder.';
-    $('incomplete-hint').hidden = !c.incomplete;
+    $('incomplete-hint').hidden = !c.incomplete || LOCKED;
     $('incomplete-link').textContent = `${plural(c.incomplete, 'eigene Vokabel', 'eigene Vokabeln')} ohne Übersetzung ergänzen`;
     for (const radio of document.querySelectorAll('input[name="direction"]')) {
       radio.checked = radio.value === state.settings.direction;
@@ -440,6 +450,8 @@
   /* ---------- Eintragen ---------- */
 
   function renderEintragen() {
+    $('add-form').hidden = LOCKED;
+    $('login-needed').hidden = !LOCKED;
     if (editingId && !M.findOwn(state, editingId)) {
       editingId = null;
       $('add-form').reset();
@@ -480,6 +492,7 @@
 
   function submitAdd(event) {
     event.preventDefault();
+    if (refuseLocked()) return;
     const fields = { word: $('add-word').value, de: $('add-de').value, note: $('add-note').value };
     let message;
     try {
@@ -505,6 +518,7 @@
   }
 
   function startEdit(id) {
+    if (refuseLocked()) return;
     const rec = M.findOwn(state, id);
     if (!rec) return;
     editingId = id;
@@ -589,7 +603,7 @@
     } else {
       side.append(el('span', 'chip chip-open', 'Übersetzung fehlt'));
     }
-    if (card.own) {
+    if (card.own && !LOCKED) {
       side.append(
         button('btn btn-small', M.isComplete(card) ? 'Ändern' : 'Ergänzen', { edit: card.id }),
         button('btn btn-small btn-quiet', 'Löschen', { remove: card.id }),
@@ -611,6 +625,7 @@
   }
 
   function removeCard(id) {
+    if (refuseLocked()) return;
     const rec = M.findOwn(state, id);
     if (!rec) return;
     const label = rec.word || rec.de;
@@ -647,6 +662,7 @@
   }
 
   async function importBackup(file) {
+    if (refuseLocked()) return;
     let data;
     try {
       data = JSON.parse(await file.text());
@@ -819,13 +835,13 @@
 
   /* ---------- Einbettung und Abgleich ---------- */
 
-  function showEmbedOnly() {
-    document.querySelector('.app').hidden = true;
-    $('embed-only').hidden = false;
-    if (CONFIG.parentOrigin) {
-      $('embed-only-link').href = CONFIG.parentOrigin;
-      $('embed-only-go').hidden = false;
-    }
+  // Allein aufgerufen, obwohl es eine Anmeldung gibt: Eintragen und Einlesen weisen zur Anmeldung.
+  function applyLock() {
+    $('login-link').href = CONFIG.loginUrl || CONFIG.parentOrigin;
+    $('import-label').hidden = true;
+    $('import').disabled = true;
+    $('backup-hint').textContent = 'Der Lernstand liegt nur in diesem Browser. Herunterladen geht jederzeit; '
+      + 'eine Sicherung einlesen geht nur angemeldet.';
   }
 
   function renderSyncStatus(status, detail) {
@@ -867,10 +883,7 @@
   }
 
   async function init() {
-    if (CONFIG.embedOnly && !IS_LOCAL && !EMBEDDED) {
-      showEmbedOnly();
-      return;
-    }
+    if (LOCKED) applyLock();
     bind();
     const loaded = await store.load();
     state = loaded.state;

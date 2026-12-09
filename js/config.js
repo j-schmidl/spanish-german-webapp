@@ -2,12 +2,15 @@
  * Einstellungen für den Betrieb. Im Repo stehen die Vorgaben für die lokale Nutzung; wer die App
  * ausliefert, ersetzt diese Datei.
  *
- *   parentOrigin  Herkunft der Seite, die die App einbettet und den Abgleich übernimmt,
- *                 etwa 'https://beispiel.de'. Leer: kein Abgleich, die App speichert nur im Browser.
- *   embedOnly     true: Auf einer ausgelieferten Adresse startet die App nur eingebettet und zeigt
- *                 direkt aufgerufen einen Hinweis. Lokal (Datei, localhost) läuft sie immer allein.
+ *   parentOrigin  Herkunft der Seite, die die App nach der Anmeldung einbettet und den Abgleich
+ *                 übernimmt, genau so, wie der Browser sie meldet: etwa 'https://beispiel.de', ohne
+ *                 Pfad und ohne Schrägstrich am Ende.
+ *                 Leer: Es gibt keine Anmeldung. Die App speichert nur im Browser, alles ist frei.
+ *                 Gesetzt: Allein aufgerufen kann man nur lernen. Eigene Vokabeln eintragen, ändern,
+ *                 löschen und einlesen geht nur eingebettet, also angemeldet.
+ *   loginUrl      Ziel des Links „Anmelden“, wenn die App allein aufgerufen wird. Leer: parentOrigin.
  */
 window.VokabelConfig = {
   parentOrigin: '',
-  embedOnly: false,
+  loginUrl: '',
 };
