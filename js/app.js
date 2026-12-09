@@ -25,7 +25,8 @@
   let view = 'lernen';
   let run = null;        // laufende Lernrunde: Hot-Rotation oder Stapel
   let flipped = false;   // Rückseite sichtbar
-  let undo = null;       // Stand vor der letzten Bewertung in der Runde
+  let undo = null;       // Stand vor der letzten Bewertung in der Runde, mit Zählerstand danach (at)
+  let changes = 0;       // zählt jede Änderung am Stand. Rückgängig gilt nur, solange nichts dazukam.
   let listFilter = 'all';
   let editingId = null;  // eigene Vokabel, die gerade geändert wird
   let saveWarned = false;
@@ -63,6 +64,7 @@
 
   // Eigene Änderung: lokal speichern und, wenn eingerichtet, abgleichen.
   function persist() {
+    changes += 1;
     saveLocal();
     if (sync) sync.changed();
   }
@@ -96,6 +98,7 @@
       try {
         const other = await store.load();
         state = M.merge(state, other.state, VOCAB);
+        changes += 1;
         rev = (await store.save(state, other.rev)).rev;
         render();
       } catch (err2) {
@@ -115,15 +118,24 @@
     state = M.normalize(M.restore(state, before, now()), VOCAB);
   }
 
+  const UNDO_STALE = 'Rückgängig geht nicht mehr: Inzwischen hat sich etwas geändert.';
+
   // Rückgängig für seltene Aktionen (Löschen, viele auf einmal): ganzer Stand vorher.
+  // Kam danach eine andere Änderung dazu, auch aus einem anderen Tab oder vom Abgleich,
+  // würde der alte Stand sie überschreiben. Dann gibt es kein Rückgängig mehr.
   function withUndo(message, action) {
     const before = clone(state);
     action();
     persist();
     render();
+    const at = changes;
     toast(message, {
       label: 'Rückgängig',
       run: () => {
+        if (at !== changes) {
+          toast(UNDO_STALE);
+          return;
+        }
         restoreState(before);
         persist();
         render();
@@ -243,7 +255,7 @@
     $('run-progress').textContent = run.kind === 'hot'
       ? `${state.progress[lang()].hot.length} in der Rotation · ${run.known} gekonnt`
       : `${run.i + 1} / ${run.ids.length}`;
-    $('btn-undo').disabled = !undo;
+    $('btn-undo').disabled = !canUndo();
   }
 
   function renderDone() {
@@ -309,7 +321,7 @@
     const id = run.current;
     const card = cardMap().get(id);
     const t = now();
-    undo = { state: clone(state), run: clone(run) };
+    const before = { state: clone(state), run: clone(run) };
     if (verdict === 'known') {
       M.markKnown(state, l, id, t);
       run.known += 1;
@@ -325,14 +337,26 @@
     if (run.kind === 'hot') run.seen += 1;
     else run.i += 1;
     persist();
-    showNext();
+    showNext(); // füllt die Hot-Rotation nach; auch das nimmt Rückgängig zurück
+    undo = { ...before, at: changes };
+    $('btn-undo').disabled = false;
     if (verdict === 'known' && card) {
       toast(`Gekonnt: ${card.word}`, { label: 'Rückgängig', run: undoAnswer });
     }
   }
 
+  function canUndo() {
+    return !!undo && undo.at === changes;
+  }
+
   function undoAnswer() {
     if (!undo) return;
+    if (!canUndo()) {
+      undo = null;
+      render();
+      toast(UNDO_STALE);
+      return;
+    }
     restoreState(undo.state);
     run = undo.run;
     undo = null;
@@ -787,6 +811,7 @@
       if (event.key !== store.key || !event.newValue) return;
       const other = await store.load();
       state = M.merge(state, other.state, VOCAB);
+      changes += 1;
       rev = other.rev;
       render();
     });
@@ -825,6 +850,7 @@
       getState: () => state,
       applyRemote: (dokument) => {
         state = M.merge(state, dokument, VOCAB);
+        changes += 1;
         saveLocal();
         render();
         return state;
