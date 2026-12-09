@@ -41,7 +41,7 @@ Die Liste ist durchsuchbar, in beiden Sprachen und auch ohne Akzente („manana�
 
 ## Daten
 
-- **Speicherort:** Eigene Vokabeln und Lernstand liegen im Browser (`localStorage`), je Sprache getrennt. Sie kommen nie in dieses Repo.
+- **Speicherort:** Eigene Vokabeln und Lernstand liegen im Browser (`localStorage`, Schlüssel `vokabeln-v1`), je Sprache getrennt. Die App liest und schreibt nur Schlüssel, die mit `vokabeln-` beginnen, und kommt so anderen Seiten derselben Herkunft nicht in die Quere. Die Daten kommen nie in dieses Repo.
 - **Sicherung:** Unter „Liste“ herunterladen und auf einem anderen Gerät einlesen. Beim Einlesen gewinnt je Karte der neuere Stand, nichts wird überschrieben. Gelöschte Karten bleiben als Grabstein mit Zeitstempel stehen, damit sie nicht zurückkommen.
 - **Zwei offene Tabs** führen ihre Stände zusammen, statt sich zu überschreiben.
 - **Grundwortschatz:** `vocabulary.js`. Jeder Eintrag hat eine feste ID (`g1` …). Sie ist der Schlüssel für den Lernstand und wird nie geändert oder neu vergeben.

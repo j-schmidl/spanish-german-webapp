@@ -248,13 +248,34 @@ test('Speicher: lädt, speichert mit Version und erkennt fremde Änderungen', as
 });
 
 test('Speicher: Unlesbares wird nicht überschrieben, sondern aufgehoben', async () => {
-  const data = new Map([['vokabeln.v1', '{kaputt']]);
+  const data = new Map([['vokabeln-v1', '{kaputt']]);
   const storage = { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) };
   const loaded = await createLocalStore(storage, M, VOCAB).load();
   assert.match(loaded.warning, /nicht lesbar/);
-  const rescued = [...data.keys()].find((k) => k.startsWith('vokabeln.v1.defekt.'));
+  const rescued = [...data.keys()].find((k) => k.startsWith('vokabeln-v1-defekt-'));
   assert.equal(data.get(rescued), '{kaputt');
-  assert.ok(!data.has('vokabeln.v1'));
+  assert.ok(!data.has('vokabeln-v1'));
+});
+
+test('Speicher: nur eigene Schlüssel; der frühere Schlüssel wird einmal übernommen', async () => {
+  const before = fresh();
+  M.addOwn(before, 'es', { word: 'uno', de: 'eins' }, T(1));
+  const data = new Map([['vokabeln.v1', JSON.stringify({ rev: 3, state: before })], ['andere-app', 'nicht anfassen']]);
+  const touched = new Set();
+  const storage = {
+    getItem: (k) => { touched.add(k); return data.has(k) ? data.get(k) : null; },
+    setItem: (k, v) => { touched.add(k); data.set(k, String(v)); },
+    removeItem: (k) => { touched.add(k); data.delete(k); },
+  };
+  const store = createLocalStore(storage, M, VOCAB);
+  const loaded = await store.load();
+  assert.equal(loaded.rev, 3);
+  assert.deepEqual(loaded.state.own.map((o) => o.word), ['uno']);
+  assert.ok(data.has('vokabeln-v1') && !data.has('vokabeln.v1'), 'Stand ist umgezogen');
+  await store.save(loaded.state, loaded.rev);
+  assert.equal(JSON.parse(data.get('vokabeln-v1')).rev, 4);
+  assert.equal(data.get('andere-app'), 'nicht anfassen');
+  assert.deepEqual([...touched].filter((k) => !k.startsWith('vokabeln-') && k !== 'vokabeln.v1'), [], 'keine fremden Schlüssel');
 });
 
 test('Speicher ohne localStorage: App läuft, warnt aber', async () => {

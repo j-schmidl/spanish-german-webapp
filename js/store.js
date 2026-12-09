@@ -7,6 +7,9 @@
  *                        Hat inzwischen jemand anderes gespeichert (zweiter Tab, anderes Gerät),
  *                        lehnt save mit error.conflict = true ab. Dann neu laden, zusammenführen
  *                        (VokabelModel.merge) und mit der neuen rev noch einmal speichern.
+ *
+ * Die App teilt sich die Herkunft womöglich mit anderen Seiten. Sie liest und schreibt deshalb nur
+ * Schlüssel, die mit „vokabeln-“ beginnen, und einmal ihren früheren Schlüssel „vokabeln.v1“.
  */
 (function (root, factory) {
   const api = factory();
@@ -15,7 +18,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const KEY = 'vokabeln.v1';
+  const KEY = 'vokabeln-v1';
+  const OLD_KEY = 'vokabeln.v1'; // früherer Schlüssel: wird übernommen, solange der neue fehlt
   const NO_STORAGE = 'Dieser Browser erlaubt der Seite kein Speichern. Lernstand und eigene Vokabeln gehen beim Schließen verloren.';
 
   function conflict() {
@@ -29,6 +33,15 @@
 
     function readRaw() {
       return storage.getItem(KEY);
+    }
+
+    // Stand unter dem früheren Schlüssel einmal übernehmen, dann den alten entfernen.
+    function adoptOld() {
+      const old = storage.getItem(OLD_KEY);
+      if (!old) return null;
+      storage.setItem(KEY, old);
+      storage.removeItem(OLD_KEY);
+      return old;
     }
 
     function revOf(raw) {
@@ -45,7 +58,7 @@
       if (!storage) return { state: fresh(), rev: 0, warning: NO_STORAGE };
       let raw;
       try {
-        raw = readRaw();
+        raw = readRaw() || adoptOld();
       } catch (err) {
         return { state: fresh(), rev: 0, warning: NO_STORAGE };
       }
@@ -55,7 +68,7 @@
         return { state: model.normalize(doc.state, vocab), rev: revOf(raw) };
       } catch (err) {
         // Nicht stillschweigend überschreiben: Rohdaten unter eigenem Schlüssel aufheben.
-        const rescue = KEY + '.defekt.' + Date.now();
+        const rescue = KEY + '-defekt-' + Date.now();
         try {
           storage.setItem(rescue, raw);
           storage.removeItem(KEY);
