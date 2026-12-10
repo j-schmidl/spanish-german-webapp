@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Eingabe von uebersetzen.py (stdin)",
+  "description": "wort ohne Steuerzeichen und Zeilenumbruch. sprache ist die Fremdsprache der Karte, von die Sprache von wort und nur sprache oder de. Dass von gleich sprache oder de ist, prüft das Skript zusätzlich.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["wort", "sprache", "von"],
+  "properties": {
+    "wort": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "sprache": { "enum": ["es", "fr"] },
+    "von": { "enum": ["es", "fr", "de"] }
+  }
+}

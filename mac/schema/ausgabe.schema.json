@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ausgabe von uebersetzen.py bei Exit 0 (stdout)",
+  "description": "Genau ein Objekt, alle Felder Zeichenketten ohne Steuerzeichen, leer wenn sie nicht passen. word und de sind nie leer. Zusammen höchstens 8 KB (UTF-8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["word", "de", "pos", "article", "lemma", "example", "example_de"],
+  "properties": {
+    "word": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "de": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "pos": { "type": "string", "maxLength": 30 },
+    "article": { "type": "string", "maxLength": 5 },
+    "lemma": { "type": "string", "maxLength": 60 },
+    "example": { "type": "string", "maxLength": 200 },
+    "example_de": { "type": "string", "maxLength": 200 }
+  }
+}
