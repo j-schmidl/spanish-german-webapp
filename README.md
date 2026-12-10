@@ -59,6 +59,7 @@ Die App kann in einer anderen Seite eingebettet laufen. Die Elternseite übernim
   - `translateLanguages`: Sprachen, für die die Elternseite übersetzt. Vorgabe `['es']`, leer: keine Übersetzung.
 - **Übersetzung:** Fehlt einer eigenen Vokabel eine Seite, fragt die App die Elternseite nach einer Übersetzung. Immer nur eine Anfrage, mit Abstand, Tageslimits und Pausen, wenn die Gegenseite nicht antwortet. Übernommen wird nur in leere Felder und nur, solange die Vokabel seit der Anfrage unverändert ist. Nachrichten und Grenzen beschreibt der Kopf von [js/translate.js](js/translate.js).
 - **Nur angemeldet eintragen:** Eigene Vokabeln eintragen, ändern, löschen und eine Sicherung einlesen geht nur eingebettet in die Elternseite aus `parentOrigin`, also angemeldet. Allein aufgerufen kann man nur lernen, ohne `parentOrigin` immer. Lernen und Herunterladen gehen immer.
+- **iframe-Sandbox:** `allow-scripts allow-same-origin` reicht, dazu `allow-downloads` für die Sicherung als Datei. Ein Formular schickt die App nie ab, `allow-forms` braucht sie nicht.
 
 Die Seite kommt ohne Inline-Skripte und Inline-Styles aus und läuft daher unter einer strengen Content-Security-Policy (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'`).
 
