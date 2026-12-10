@@ -93,7 +93,6 @@ const SPEC = {
   entender: { ch: 'ie' },
   perder: { ch: 'ie' },
   cerrar: { ch: 'ie' },
-  sentar: { ch: 'ie' },
   empezar: { ch: 'ie', orth: 'z' },
   encontrar: { ch: 'ue' },
   contar: { ch: 'ue' },
@@ -114,6 +113,7 @@ const SPEC = {
   continuar: { ch: 'acc' },
 
   // --- reflexiv ---
+  sentar: { ch: 'ie', refl: true, fullImp: ['siéntate', 'siéntese', 'sentémonos', 'sentaos', 'siéntense'], naiveImp: ['séntate', 'séntese', 'sentémonos', 'sentaos', 'séntense'] },
   quedar: { refl: true, fullImp: ['quédate', 'quédese', 'quedémonos', 'quedaos', 'quédense'] },
 };
 

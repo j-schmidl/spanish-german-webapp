@@ -169,7 +169,24 @@ test('reflexives Verb: Pronomen in den Formen, Imperativ mit angehängtem Pronom
   assert.deepEqual(v.t.pres, ['me quedo', 'te quedas', 'se queda', 'nos quedamos', 'os quedáis', 'se quedan']);
   assert.deepEqual(v.t.imp, [null, 'quédate', 'quédese', 'quedémonos', 'quedaos', 'quédense']);
   assert.equal(v.ger, 'quedándose');
-  assert.equal(Object.values(ES.verbs).filter((x) => x.refl).length, 1);
+  assert.equal(Object.values(ES.verbs).filter((x) => x.refl).length, 2);
+  assert.deepEqual(Object.values(ES.verbs).filter((x) => x.refl).map((x) => x.inf), ['sentarse', 'quedarse']);
+});
+
+test('reflexives Verb mit Stammwechsel: sentarse', () => {
+  const v = byInf('sentarse');
+  assert.equal(v.refl, true);
+  assert.equal(v.ger, 'sentándose');
+  assert.equal(v.part, 'sentado');
+  assert.deepEqual(v.t.pres, ['me siento', 'te sientas', 'se sienta', 'nos sentamos', 'os sentáis', 'se sientan']);
+  assert.deepEqual(v.t.indef, ['me senté', 'te sentaste', 'se sentó', 'nos sentamos', 'os sentasteis', 'se sentaron']);
+  assert.deepEqual(v.t.subj, ['me siente', 'te sientes', 'se siente', 'nos sentemos', 'os sentéis', 'se sienten']);
+  assert.deepEqual(v.t.imp, [null, 'siéntate', 'siéntese', 'sentémonos', 'sentaos', 'siéntense']);
+  assert.deepEqual(v.irr.pres, [0, 1, 2, 5], 'Stammwechsel bleibt markiert');
+  assert.deepEqual(v.irr.subj, [0, 1, 2, 5]);
+  assert.deepEqual(v.irr.imp, [1, 2, 5]);
+  assert.equal(v.irr.indef, undefined);
+  assert.equal(VOCAB.find((e) => e.id === 'g67').es, 'sentarse');
 });
 
 test('Abweichungen sind richtig gekennzeichnet', () => {

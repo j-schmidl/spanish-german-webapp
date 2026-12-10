@@ -402,11 +402,12 @@ const verbData = {
         "irr": {}
       },
       "g67": {
-        "inf": "sentar",
-        "ger": "sentando",
+        "inf": "sentarse",
+        "ger": "sentándose",
         "part": "sentado",
-        "t": { "pres": ["siento", "sientas", "sienta", "sentamos", "sentáis", "sientan"], "indef": ["senté", "sentaste", "sentó", "sentamos", "sentasteis", "sentaron"], "imperf": ["sentaba", "sentabas", "sentaba", "sentábamos", "sentabais", "sentaban"], "fut": ["sentaré", "sentarás", "sentará", "sentaremos", "sentaréis", "sentarán"], "cond": ["sentaría", "sentarías", "sentaría", "sentaríamos", "sentaríais", "sentarían"], "subj": ["siente", "sientes", "siente", "sentemos", "sentéis", "sienten"], "imp": [null, "sienta", "siente", "sentemos", "sentad", "sienten"] },
-        "irr": { "pres": [0, 1, 2, 5], "subj": [0, 1, 2, 5], "imp": [1, 2, 5] }
+        "t": { "pres": ["me siento", "te sientas", "se sienta", "nos sentamos", "os sentáis", "se sientan"], "indef": ["me senté", "te sentaste", "se sentó", "nos sentamos", "os sentasteis", "se sentaron"], "imperf": ["me sentaba", "te sentabas", "se sentaba", "nos sentábamos", "os sentabais", "se sentaban"], "fut": ["me sentaré", "te sentarás", "se sentará", "nos sentaremos", "os sentaréis", "se sentarán"], "cond": ["me sentaría", "te sentarías", "se sentaría", "nos sentaríamos", "os sentaríais", "se sentarían"], "subj": ["me siente", "te sientes", "se siente", "nos sentemos", "os sentéis", "se sienten"], "imp": [null, "siéntate", "siéntese", "sentémonos", "sentaos", "siéntense"] },
+        "irr": { "pres": [0, 1, 2, 5], "subj": [0, 1, 2, 5], "imp": [1, 2, 5] },
+        "refl": true
       },
       "g69": {
         "inf": "caer",

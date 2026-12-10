@@ -39,7 +39,7 @@ function selectVerbs(root = ROOT) {
 
 function irregularMarks(inf, spec, res) {
   // Vergleichsform: dasselbe Verb ohne jede Besonderheit (reflexive Imperative bleiben wie angegeben).
-  const naive = conjugate(inf, spec.refl ? { refl: true, fullImp: spec.fullImp } : {});
+  const naive = conjugate(inf, spec.refl ? { refl: true, fullImp: spec.naiveImp || spec.fullImp } : {});
   const irr = {};
   for (const tense of TENSES) {
     if (!res.t[tense]) continue;
