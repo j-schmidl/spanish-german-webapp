@@ -58,7 +58,9 @@
     let answerTimer = null;
     let wakeTimer = null;
     let lastSent = -Infinity;
-    const invalid = new Set(); // Vokabeln, die nicht geschickt werden können
+    // Vokabeln, die so nicht geschickt werden können, je Stand (id@t): Nach einer Änderung zählt der
+    // neue Stand wieder.
+    const invalid = new Set();
 
     function day(ms) {
       const d = new Date(ms);
@@ -106,7 +108,7 @@
     // Alle Vokabeln, die auf eine Übersetzung warten, die neueste zuerst.
     function waiting() {
       return getState().own
-        .filter((rec) => languages.includes(rec.lang) && model.translationInput(rec) && !invalid.has(rec.id))
+        .filter((rec) => languages.includes(rec.lang) && model.translationInput(rec) && !invalid.has(`${rec.id}@${rec.t}`))
         .sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : 0));
     }
 
@@ -148,7 +150,7 @@
       const rec = open[0];
       const input = model.translationInput(rec);
       if (!validWord(input.wort)) {
-        invalid.add(rec.id);
+        invalid.add(`${rec.id}@${rec.t}`);
         fail(rec.id, rec.t);
         return wake(0);
       }

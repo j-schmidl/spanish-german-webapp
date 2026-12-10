@@ -274,3 +274,16 @@ test('Übersetzung: zu lange Eingabe wird nicht geschickt, sondern gilt als nich
   assert.equal(M.findOwn(s.state, long.id).translated, 'failed');
   assert.deepEqual(s.ids(), [perro.id]);
 });
+
+test('Übersetzung: eine zu lange Eingabe wird nach dem Ändern wieder angefragt', () => {
+  const s = setup();
+  const long = s.add({ word: 'x'.repeat(T.WORD_MAX + 1) });
+  s.tr.start();
+  assert.equal(s.sent.length, 0);
+  assert.equal(M.findOwn(s.state, long.id).translated, 'failed');
+  M.updateOwn(s.state, long.id, { word: 'hola' }, s.iso());
+  assert.equal(M.findOwn(s.state, long.id).translated, 'open');
+  s.clock.advance(10000);
+  s.tr.kick();
+  assert.deepEqual(s.sent.map((x) => x.message.wort), ['hola']);
+});
