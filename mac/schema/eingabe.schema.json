@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Eingabe von uebersetzen.py (stdin)",
+  "description": "wort: 1 bis 60 Zeichen, keine Steuer- und Formatzeichen, keine Zeilentrenner, kein @, auch nicht nach NFKC-Normalisierung (so wird etwa U+FF20 abgewiesen; das Muster unten kann nur das @ selbst ausdrücken). sprache ist die Fremdsprache der Karte, von die Sprache von wort und nur sprache oder de. Dass von gleich sprache oder de ist, prüft das Skript zusätzlich.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["wort", "sprache", "von"],
+  "properties": {
+    "wort": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^@]+$" },
+    "sprache": { "enum": ["es", "fr"] },
+    "von": { "enum": ["es", "fr", "de"] }
+  }
+}
