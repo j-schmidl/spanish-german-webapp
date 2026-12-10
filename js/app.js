@@ -505,7 +505,7 @@
   }
 
   function submitAdd(event) {
-    event.preventDefault();
+    event.preventDefault(); // kein Absenden des Formulars
     if (refuseLocked()) return;
     const fields = { word: $('add-word').value, de: $('add-de').value, note: $('add-note').value };
     let message;
@@ -779,7 +779,9 @@
     $('done-hot').addEventListener('click', startHot);
     $('done-back').addEventListener('click', stopRun);
 
-    $('add-form').addEventListener('submit', submitAdd);
+    // Gespeichert wird beim Klick auf den Knopf; Enter in einem Feld klickt ihn ebenfalls. Abgeschickt
+    // wird das Formular nie, so geht das Eintragen auch in einem iframe, dessen sandbox kein allow-forms hat.
+    $('add-submit').addEventListener('click', submitAdd);
     $('add-cancel').addEventListener('click', cancelEdit);
     $('add-word').addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.isComposing) {
