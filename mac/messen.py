@@ -51,7 +51,12 @@ FAELLE = [
 
 def lauf(sprache, von, wort):
     eingabe = json.dumps({"wort": wort, "sprache": sprache, "von": von}, ensure_ascii=False).encode()
-    env = {"HOME": os.path.expanduser("~"), "PATH": "/usr/bin:/bin", "LANG": "de_DE.UTF-8"}
+    # Umgebung des Dienstes; macOS ergänzt __CF_USER_TEXT_ENCODING selbst.
+    env = {
+        "HOME": os.path.expanduser("~"),
+        "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+        "LANG": "de_DE.UTF-8",
+    }
     with tempfile.TemporaryDirectory() as leer:
         start = time.monotonic()
         r = subprocess.run(

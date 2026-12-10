@@ -20,7 +20,6 @@ import json
 import os
 import pwd
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -189,7 +188,6 @@ def claude_fragen(wort, sprache, von):
                 stderr=subprocess.DEVNULL,
                 cwd=arbeitsordner,
                 env=claude_umgebung(),
-                start_new_session=True,
             )
         except OSError:
             raise Abbruch(5, "claude nicht startbar")
@@ -209,11 +207,8 @@ def claude_fragen(wort, sprache, von):
 
 
 def beenden(proc):
-    """Beendet die ganze Prozessgruppe, damit nichts zurückbleibt."""
-    try:
-        os.killpg(proc.pid, signal.SIGKILL)
-    except (ProcessLookupError, PermissionError):
-        pass
+    """Beendet nur claude selbst. Enkelprozesse räumt der Dienst über die Prozessgruppe ab:
+    claude bleibt absichtlich in der Gruppe des Skripts (keine neue Sitzung, kein killpg)."""
     try:
         proc.kill()
     except OSError:
@@ -222,6 +217,11 @@ def beenden(proc):
         proc.wait(timeout=2)
     except subprocess.TimeoutExpired:
         pass
+    for pipe in (proc.stdin, proc.stdout):
+        try:
+            pipe.close()
+        except (OSError, AttributeError):
+            pass
 
 
 def sauber(text):

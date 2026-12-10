@@ -288,16 +288,8 @@ class KaputteAusgabeVonClaude(unittest.TestCase):
 
 
 class Zeitlimit(unittest.TestCase):
-    def test_haengendes_claude_wird_beendet_samt_kindern(self):
-        marke = os.path.join(tempfile.mkdtemp(prefix="kind-"), "pid")
-        self.addCleanup(shutil.rmtree, os.path.dirname(marke), True)
-        koerper = (
-            "import subprocess\n"
-            "kind = subprocess.Popen(['sleep', '300'])\n"
-            f"open({marke!r}, 'w').write(str(kind.pid))\n"
-            "time.sleep(300)\n"
-        )
-        e = Ersatz(self, koerper)
+    def test_haengendes_claude_wird_beendet(self):
+        e = Ersatz(self, "time.sleep(300)\n")
         start = time.monotonic()
         r = ausfuehren(eingabe(), e, zeitlimit=1)
         dauer = time.monotonic() - start
@@ -306,12 +298,30 @@ class Zeitlimit(unittest.TestCase):
         self.assertEqual(r.stdout, b"")
         self.assertNotIn(GEHEIM.encode(), r.stderr)
         self.assertFalse(os.path.exists(e.aufruf()["cwd"]))
-        kind = int(open(marke).read())
         time.sleep(0.3)
         with self.assertRaises(ProcessLookupError):
-            os.kill(kind, 0)
-        with self.assertRaises(ProcessLookupError):
             os.kill(e.aufruf()["pid"], 0)
+
+    def test_claude_laeuft_in_der_prozessgruppe_des_skripts(self):
+        e = Ersatz(self, antwort_skript(GUTE_ANTWORT) + "open(%r, 'w').write(str(os.getpgrp()))\n" % (
+            os.path.join(tempfile.gettempdir(), "uebersetzen-test-pgid-%d" % os.getpid()),))
+        marke = os.path.join(tempfile.gettempdir(), "uebersetzen-test-pgid-%d" % os.getpid())
+        self.addCleanup(lambda: os.path.exists(marke) and os.remove(marke))
+        env = {"HOME": os.path.expanduser("~"), "PATH": "/usr/bin:/bin", "LANG": "de_DE.UTF-8",
+               "SPANISCH_APP_CLAUDE": e.pfad}
+        with tempfile.TemporaryDirectory() as leer:
+            # Das Skript bekommt eine eigene Gruppe (wie vom Dienst); seine pgid ist seine pid.
+            p = subprocess.Popen([sys.executable, "-I", SKRIPT], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, cwd=leer, env=env, start_new_session=True)
+            p.communicate(json.dumps(eingabe()).encode(), timeout=60)
+        with open(marke) as f:
+            self.assertEqual(int(f.read()), p.pid)
+
+    def test_skript_startet_keine_neue_sitzung_und_kein_killpg(self):
+        with open(SKRIPT) as f:
+            quelle = f.read()
+        for verboten in ("start_new_session", "setsid", "killpg", "process_group"):
+            self.assertNotIn(verboten, quelle.replace("keine neue Sitzung, kein killpg", ""))
 
     def test_zeitlimit_bleibt_unter_dem_des_dienstes(self):
         sys.path.insert(0, MAC)

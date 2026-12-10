@@ -9,10 +9,10 @@ Es braucht nur Python 3 (Standardbibliothek) und ein angemeldetes `claude` unter
 **Start** (so startet es der Dienst, und so wird es getestet):
 
 ```sh
-env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=de_DE.UTF-8 /opt/homebrew/bin/python3 -I <pfad>/uebersetzen.py < eingabe.json
+env -i HOME="$HOME" PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin LANG=de_DE.UTF-8 /opt/homebrew/bin/python3 -I <pfad>/uebersetzen.py < eingabe.json
 ```
 
-in einem leeren Arbeitsordner. Das Skript baut sich die kleine Umgebung für `claude` selbst (siehe unten) und verlässt sich auf nichts aus der des Aufrufers.
+in einem leeren Arbeitsordner (macOS ergänzt `__CF_USER_TEXT_ENCODING`). Das Skript baut sich die kleine Umgebung für `claude` selbst (siehe unten) und verlässt sich auf nichts aus der des Aufrufers.
 
 **Eingabe** (stdin, höchstens 4 KB, [schema/eingabe.schema.json](schema/eingabe.schema.json)):
 
@@ -49,7 +49,9 @@ Zusammen bleibt die Ausgabe unter 8 KB (UTF-8). Richtung `von` gleich `sprache`:
 | 6 | Ausgabe von `claude` passt nicht zum Schema (Typ, Länge, Steuerzeichen, fehlende oder zusätzliche Felder, nicht angemeldet) |
 | 1, 2 | belegt Python selbst |
 
-**Zeit**: Das Skript beendet `claude` nach spätestens 12 Sekunden samt aller Kindprozesse (Prozessgruppe) und gibt dann Exit 5 zurück; der Dienst bricht nach 15 ab. Gemessen dauert ein Aufruf etwa 3 bis 6 Sekunden.
+**Zeit**: Das Skript beendet `claude` nach spätestens 12 Sekunden (`kill`, dann warten) und gibt dann Exit 5 zurück; der Dienst bricht nach 15 ab. Gemessen dauert ein Aufruf etwa 3 bis 6 Sekunden.
+
+**Prozessgruppe**: `claude` bleibt in der Prozessgruppe des Skripts (keine neue Sitzung, kein `killpg`). Zurückgebliebene Kindprozesse beendet der Dienst über diese Prozessgruppe, wenn das Skript endet oder nach 15 Sekunden abgebrochen wird.
 
 **Das Wort bleibt unsichtbar**: Es geht über stdin an `claude`, steht in keinem Argument (also nicht in der Prozessliste), `stderr` von `claude` wird verworfen, das Skript schreibt keine Logs.
 
@@ -91,7 +93,7 @@ python3 -m unittest discover -s mac/tests -v
 
 Ohne Netz: Ein Ersatz für `claude` (ein kleines Python-Skript) steht über `SPANISCH_APP_CLAUDE` und `SPANISCH_APP_ZEITLIMIT`. Beide Variablen gibt es nur für die Tests; der Dienst startet mit leerer Umgebung, dort sind sie nie gesetzt, und das Zeitlimit lässt sich damit nur verkürzen.
 
-Die Tests decken ab: gültige Aufrufe in beiden Richtungen und auf Französisch, ungültige Eingaben (Länge, Steuer- und Richtungszeichen, falsche Sprachen), Exit 3, Zeitüberschreitung samt Aufräumen von Kindprozessen, kaputte Ausgaben, fehlendes `claude`, kein Wort in Argumenten oder stderr, Übereinstimmung von Schemas und Skript, die Installation.
+Die Tests decken ab: gültige Aufrufe in beiden Richtungen und auf Französisch, ungültige Eingaben (Länge, Steuer- und Richtungszeichen, falsche Sprachen), Exit 3, Zeitüberschreitung (claude beendet, Exit 5), `claude` in derselben Prozessgruppe wie das Skript, kaputte Ausgaben, fehlendes `claude`, kein Wort in Argumenten oder stderr, Übereinstimmung von Schemas und Skript, die Installation.
 
 ## Messung
 
