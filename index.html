@@ -144,8 +144,9 @@
           <button type="submit" class="btn btn-primary" id="add-submit">Speichern</button>
           <button type="button" class="btn btn-quiet" id="add-cancel" hidden>Abbrechen</button>
         </div>
-        <p class="hint">Eine Seite reicht, die andere ergänzt du später. Neue Karten kommen ganz oben in die Hot-Rotation.</p>
+        <p class="hint" id="add-hint">Eine Seite reicht, die andere ergänzt du später. Neue Karten kommen ganz oben in die Hot-Rotation.</p>
       </form>
+      <p class="hint" id="translate-status" role="status" hidden></p>
       <h2>Zuletzt eingetragen</h2>
       <p class="hint" id="recent-empty">Noch keine eigenen Vokabeln in dieser Sprache.</p>
       <ul class="rows" id="recent"></ul>
@@ -196,6 +197,15 @@
           <label class="btn" for="import" id="import-label">Sicherung einlesen</label>
           <input type="file" id="import" accept=".json,application/json" class="visually-hidden">
         </div>
+        <details class="backup-text">
+          <summary>Als Text kopieren oder einfügen</summary>
+          <textarea id="backup-text" rows="5" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Sicherung als Text"></textarea>
+          <div class="deck">
+            <button type="button" class="btn" id="backup-show">Stand als Text zeigen</button>
+            <button type="button" class="btn" id="backup-read">Text einlesen</button>
+          </div>
+          <p class="hint" id="backup-text-hint">Für Geräte, auf denen Herunterladen oder Dateien nicht gehen. „Stand als Text zeigen“ markiert alles, kopieren musst du selbst. Zum Einlesen eine Sicherung hier einfügen.</p>
+        </details>
       </div>
     </section>
   </main>
@@ -209,6 +219,7 @@
 <script src="js/model.js"></script>
 <script src="js/store.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/translate.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -163,6 +163,7 @@ legend { padding: 0 4px; font-weight: 600; }
 input[type="number"],
 input[type="search"],
 .field input,
+textarea,
 select {
   min-height: 44px;
   padding: 8px 10px;
@@ -175,6 +176,19 @@ select {
 
 input[type="number"] { width: 5.5em; }
 input[type="search"] { width: 100%; }
+
+/* 16px, damit iOS beim Antippen nicht hineinzoomt. */
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  font: 1rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.backup-text { margin-top: 12px; }
+.backup-text summary { min-height: 32px; font-weight: 600; cursor: pointer; }
+.backup-text textarea { margin-top: 8px; }
 
 .stats { margin: 0 0 12px; font-weight: 600; }
 

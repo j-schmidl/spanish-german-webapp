@@ -12,7 +12,10 @@
   const STATUS_LABEL = { new: 'Neu', hot: 'Hot', known: 'Gekonnt' };
   const FILTER_LABEL = { all: 'Alle', hot: 'Hot', new: 'Neu', known: 'Gekonnt', own: 'Eigene', incomplete: 'Ohne Übersetzung' };
   const VIEWS = ['lernen', 'eintragen', 'liste'];
-  const CONFIG = { parentOrigin: '', loginUrl: '', ...(window.VokabelConfig || {}) };
+  const CONFIG = { parentOrigin: '', loginUrl: '', translateLanguages: ['es'], ...(window.VokabelConfig || {}) };
+  // Sprachen, für die die einbettende Seite Übersetzungen liefert.
+  const TRANSLATE = (Array.isArray(CONFIG.translateLanguages) ? CONFIG.translateLanguages : [])
+    .filter((l) => M.LANGS.includes(l));
   const EMBEDDED = window.parent !== window;
   // Eigene Vokabeln eintragen, ändern, löschen und einlesen geht nur angemeldet, also eingebettet in
   // die Seite aus parentOrigin. Allein aufgerufen, und ohne parentOrigin immer, kann man nur lernen.
@@ -34,6 +37,7 @@
   let editingId = null;  // eigene Vokabel, die gerade geändert wird
   let saveWarned = false;
   let sync = null;       // Abgleich mit der einbettenden Seite, wenn eingerichtet
+  let translator = null; // Übersetzung über die einbettende Seite, wenn eingerichtet
 
   const $ = (id) => document.getElementById(id);
   const now = () => new Date().toISOString();
@@ -60,6 +64,11 @@
     return new Map(M.cardsFor(state, VOCAB, lang()).map((card) => [card.id, card]));
   }
 
+  // Wird eine fehlende Seite in dieser Sprache von selbst übersetzt?
+  function autoTranslates(l) {
+    return !!translator && TRANSLATE.includes(l);
+  }
+
   // Für alles, was eigene Vokabeln anlegt oder ändert: gesperrt ohne Anmeldung.
   function refuseLocked() {
     if (!LOCKED) return false;
@@ -77,6 +86,7 @@
     changes += 1;
     saveLocal();
     if (sync) sync.changed();
+    if (translator) translator.kick();
   }
 
   // Speichert den aktuellen Stand im Browser. Läuft schon ein Speichern, folgt genau eines danach.
@@ -461,6 +471,10 @@
     $('add-title').textContent = editingId ? 'Vokabel ändern' : 'Vokabel eintragen';
     $('add-submit').textContent = editingId ? 'Änderung speichern' : 'Speichern';
     $('add-cancel').hidden = !editingId;
+    $('add-hint').textContent = (autoTranslates(lang())
+      ? 'Eine Seite reicht, die andere wird übersetzt. '
+      : 'Eine Seite reicht, die andere ergänzt du später. ')
+      + 'Neue Karten kommen ganz oben in die Hot-Rotation.';
     renderSimilar();
     const recent = M.cardsFor(state, VOCAB, lang()).filter((card) => card.own).reverse().slice(0, 20);
     $('recent').replaceChildren(...recent.map(row));
@@ -499,12 +513,14 @@
       if (editingId) {
         const rec = M.updateOwn(state, editingId, fields, now());
         editingId = null;
-        message = rec.word && rec.de ? 'Geändert.' : 'Geändert. Die Übersetzung fehlt noch.';
+        if (rec.word && rec.de) message = 'Geändert.';
+        else if (rec.translated === 'open' && autoTranslates(rec.lang)) message = 'Geändert. Die Übersetzung wird ergänzt.';
+        else message = 'Geändert. Die Übersetzung fehlt noch.';
       } else {
         const rec = M.addOwn(state, lang(), fields, now());
-        message = rec.word && rec.de
-          ? 'Gespeichert. Die Karte kommt in der Hot-Rotation als Nächstes dran.'
-          : 'Gespeichert. Die Übersetzung fehlt noch, du kannst sie später ergänzen.';
+        if (rec.word && rec.de) message = 'Gespeichert. Die Karte kommt in der Hot-Rotation als Nächstes dran.';
+        else if (autoTranslates(rec.lang)) message = 'Gespeichert. Mit der Übersetzung kommt die Karte ganz oben in die Hot-Rotation.';
+        else message = 'Gespeichert. Die Übersetzung fehlt noch, du kannst sie später ergänzen.';
       }
     } catch (err) {
       toast(err.message);
@@ -601,7 +617,10 @@
       select.dataset.id = card.id;
       side.append(select);
     } else {
-      side.append(el('span', 'chip chip-open', 'Übersetzung fehlt'));
+      let label = 'Übersetzung fehlt';
+      if (card.translated === 'failed') label = 'Nicht übersetzbar';
+      else if (card.own && card.translated === 'open' && autoTranslates(card.lang)) label = 'Übersetzung folgt';
+      side.append(el('span', 'chip chip-open', label));
     }
     if (card.own && !LOCKED) {
       side.append(
@@ -661,20 +680,51 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
+  // Stand als Text, alles markiert: zum Kopieren auf Geräten, auf denen Herunterladen nicht geht.
+  // Ohne Zwischenablage-Schnittstelle, kopieren muss man selbst.
+  function showBackupText() {
+    const box = $('backup-text');
+    box.value = JSON.stringify(state);
+    box.focus();
+    box.setSelectionRange(0, box.value.length);
+  }
+
+  function readBackupText() {
+    const text = $('backup-text').value.trim();
+    if (!text) {
+      if (!refuseLocked()) toast('Füg zuerst eine Sicherung in das Feld ein.');
+      return;
+    }
+    if (importBackupText(text, 'Der Text')) $('backup-text').value = '';
+  }
+
   async function importBackup(file) {
     if (refuseLocked()) return;
+    let text;
+    try {
+      text = await file.text();
+    } catch (err) {
+      toast('Die Datei ließ sich nicht lesen.');
+      return;
+    }
+    importBackupText(text, 'Die Datei');
+  }
+
+  // Liest eine Sicherung ein und führt sie mit dem Stand zusammen. true: eingelesen.
+  function importBackupText(text, source) {
+    if (refuseLocked()) return false;
     let data;
     try {
-      data = JSON.parse(await file.text());
+      data = JSON.parse(text);
     } catch (err) {
-      toast('Die Datei ist keine Sicherung dieser App.');
-      return;
+      toast(`${source} ist keine Sicherung dieser App.`);
+      return false;
     }
     try {
       state = M.merge(state, data, VOCAB);
     } catch (err) {
       toast(err.message);
-      return;
+      return false;
     }
     run = null;
     undo = null;
@@ -683,6 +733,7 @@
     render();
     const own = state.own.filter((o) => !o.deleted).length;
     toast(`Sicherung eingelesen. Jetzt ${plural(own, 'eigene Vokabel', 'eigene Vokabeln')}.`);
+    return true;
   }
 
   /* ---------- Ereignisse ---------- */
@@ -758,6 +809,8 @@
       toast(`Die Hot-Rotation füllt sich jetzt bis ${state.settings.hotSize} Karten auf.`);
     });
     $('export').addEventListener('click', exportBackup);
+    $('backup-show').addEventListener('click', showBackupText);
+    $('backup-read').addEventListener('click', readBackupText);
     $('import').addEventListener('change', (event) => {
       const file = event.target.files && event.target.files[0];
       event.target.value = '';
@@ -842,8 +895,52 @@
     $('login-row').hidden = !loginUrl;
     $('import-label').hidden = true;
     $('import').disabled = true;
+    $('backup-read').hidden = true;
+    $('backup-text').readOnly = true;
+    $('backup-text-hint').textContent = 'Für Geräte, auf denen Herunterladen nicht geht. „Stand als Text zeigen“ '
+      + 'markiert alles, kopieren musst du selbst.';
     $('backup-hint').textContent = 'Der Lernstand liegt nur in diesem Browser. Herunterladen geht jederzeit; '
       + 'eine Sicherung einlesen geht nur angemeldet.';
+  }
+
+  /* ---------- Übersetzung ---------- */
+
+  function startTranslator() {
+    if (!TRANSLATE.length) return;
+    translator = VokabelTranslate.createTranslator({
+      parent: window.parent,
+      parentOrigin: CONFIG.parentOrigin,
+      model: M,
+      languages: TRANSLATE,
+      getState: () => state,
+      apply: (id, result, t) => tookTranslation(M.applyTranslation(state, id, result, t, now())),
+      fail: (id, t) => tookTranslation(M.failTranslation(state, id, t, now())),
+      storage,
+      onStatus: renderTranslateStatus,
+    });
+    window.addEventListener('message', (event) => translator.receive(event));
+  }
+
+  // Übersetzung übernommen oder als nicht übersetzbar vermerkt: speichern, abgleichen, neu zeichnen.
+  function tookTranslation(changed) {
+    if (!changed) return false;
+    persist();
+    render();
+    return true;
+  }
+
+  function renderTranslateStatus(info) {
+    const line = $('translate-status');
+    if (!info.open) {
+      line.hidden = true;
+      return;
+    }
+    const time = (ms) => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    let text = `${plural(info.open, 'Vokabel wartet', 'Vokabeln warten')} auf die Übersetzung.`;
+    if (info.pausedUntil) text += ` Die Übersetzung ist gerade nicht erreichbar, nächster Versuch um ${time(info.pausedUntil)}.`;
+    else if (info.limit) text += ' Für heute ist genug übersetzt, morgen geht es weiter.';
+    line.textContent = text;
+    line.hidden = false;
   }
 
   function renderSyncStatus(status, detail) {
@@ -873,11 +970,17 @@
         render();
         return state;
       },
-      onStatus: renderSyncStatus,
+      onStatus: (status, detail) => {
+        renderSyncStatus(status, detail);
+        // Erst nach dem Abgleich übersetzen: Dann kennt die App, was andere Geräte schon übersetzt haben.
+        if (status === 'abgeglichen' && translator) translator.start();
+      },
     });
     window.addEventListener('message', (event) => sync.receive(event));
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') sync.refresh();
+      if (document.visibilityState !== 'visible') return;
+      sync.refresh();
+      if (translator) translator.kick();
     });
     $('backup-hint').textContent = 'Eigene Vokabeln und Lernstand werden über deine Anmeldung abgeglichen. '
       + 'Eine Sicherung als Datei geht zusätzlich; beim Einlesen gewinnt je Karte der neuere Stand.';
@@ -894,7 +997,10 @@
     render();
     if (loaded.warning) toast(loaded.warning);
     if (view === 'eintragen') $('add-word').focus();
-    if (EMBEDDED && CONFIG.parentOrigin) startSync();
+    if (EMBEDDED && CONFIG.parentOrigin) {
+      startTranslator();
+      startSync();
+    }
   }
 
   init();
