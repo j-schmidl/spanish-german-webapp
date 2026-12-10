@@ -1,0 +1,11 @@
+{
+  "name": "spanish-german-webapp",
+  "private": true,
+  "description": "Vokabeln lernen mit Karteikarten: Spanisch und Französisch mit Deutsch",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}

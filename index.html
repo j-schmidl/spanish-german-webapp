@@ -1,66 +1,190 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<title>Vokabeln</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
-<title>Vocabulary Learning</title>
 </head>
 <body>
+<div class="app">
+  <header class="topbar">
+    <h1>Vokabeln</h1>
+    <div class="segmented" role="group" aria-label="Sprache">
+      <button type="button" data-lang="es" aria-pressed="true">Spanisch</button>
+      <button type="button" data-lang="fr" aria-pressed="false">Französisch</button>
+    </div>
+  </header>
 
-<div class="container">
-    <h1 id="page-title">Learn Vocabulary</h1>
+  <nav class="tabs" aria-label="Bereiche">
+    <a href="#lernen" data-view="lernen">Lernen</a>
+    <a href="#eintragen" data-view="eintragen">Eintragen</a>
+    <a href="#liste" data-view="liste">Liste</a>
+  </nav>
+  <p class="sync" id="sync-status" role="status" hidden></p>
 
-    <div class="input-group">
-        <label>Language:</label>
-        <div class="language-buttons">
-            <button class="lang-btn active" data-lang="es">Spanish</button>
-            <button class="lang-btn" data-lang="fr">French</button>
+  <main>
+    <section id="view-lernen" aria-label="Lernen">
+      <div id="lernen-start">
+        <div class="panel">
+          <p class="stats" id="stats"></p>
+          <button type="button" class="btn btn-primary btn-big" id="start-hot">Hot-Rotation lernen</button>
+          <p class="hint" id="hot-hint"></p>
+          <p class="hint" id="incomplete-hint" hidden><a href="#liste" id="incomplete-link"></a></p>
         </div>
-    </div>
 
-    <div class="input-group">
-        <label for="start">Start:</label>
-        <input type="number" id="start" name="start" min="0" value="0">
+        <fieldset class="panel">
+          <legend>Richtung</legend>
+          <label class="radio"><input type="radio" name="direction" value="lang_to_de"> <span id="dir-lang-de"></span></label>
+          <label class="radio"><input type="radio" name="direction" value="de_to_lang"> <span id="dir-de-lang"></span></label>
+        </fieldset>
 
-        <label for="end">End:</label>
-        <input type="number" id="end" name="end" min="0" value="50">
-    </div>
-
-    <div class="input-group">
-        <label>Direction:</label>
-        <input type="radio" id="lang_to_ge" name="direction" value="lang_to_ge" checked>
-        <label for="lang_to_ge" id="label-lang-to-ge">Spanish to German</label>
-
-        <input type="radio" id="ge_to_lang" name="direction" value="ge_to_lang">
-        <label for="ge_to_lang" id="label-ge-to-lang">German to Spanish</label>
-    </div>
-
-    <button id="start-learning">Start Learning</button>
-
-
-    <div class="display-area">
-        <div class="image" id="image-container">
-            <div class="word" id="word-display">
-                <!-- Word will be displayed here -->
-            </div>
-            <div class="progress" id="progress-display">
-                <!-- Progress will be displayed here -->
-            </div>
+        <div class="panel">
+          <h2>Stapel öffnen</h2>
+          <div class="deck">
+            <label for="newest-n">Neueste</label>
+            <input type="number" id="newest-n" min="1" inputmode="numeric">
+            <button type="button" class="btn" data-deck="newest">Öffnen</button>
+          </div>
+          <div class="deck">
+            <label for="range-from">Nr.</label>
+            <input type="number" id="range-from" min="1" inputmode="numeric" value="1" aria-label="von Nummer">
+            <span>bis</span>
+            <input type="number" id="range-to" min="1" inputmode="numeric" value="50" aria-label="bis Nummer">
+            <button type="button" class="btn" data-deck="range">Öffnen</button>
+            <button type="button" class="btn btn-quiet" id="range-known">Alle als gekonnt</button>
+          </div>
+          <div class="deck">
+            <button type="button" class="btn" data-deck="known" id="deck-known">Gekonnte wiederholen</button>
+            <button type="button" class="btn" data-deck="own" id="deck-own">Eigene</button>
+          </div>
+          <label class="check"><input type="checkbox" id="shuffle"> Stapel mischen</label>
+          <p class="hint">Im Stapel legt „Nochmal“ die Karte in die Hot-Rotation, „Kann ich“ nimmt sie heraus.</p>
         </div>
-    </div>
+      </div>
 
-    <button id="flip-card">Karte umdrehen</button>
-    <button id="next-card">Nächste Karte</button>
+      <div id="lernen-karte" hidden>
+        <div class="run-head">
+          <span class="run-title" id="run-title"></span>
+          <span class="run-progress" id="run-progress"></span>
+        </div>
+        <button type="button" class="card" id="card" aria-expanded="false">
+          <span class="card-meta"><span class="chip" id="card-status"></span><span id="card-nr"></span></span>
+          <span class="card-front" id="card-front"></span>
+          <span class="card-back" id="card-back" hidden></span>
+          <span class="card-note" id="card-note" hidden></span>
+          <span class="card-hint" id="card-hint">Tippen zum Umdrehen</span>
+        </button>
+        <div class="answer">
+          <button type="button" class="btn btn-again" id="btn-again">Nochmal</button>
+          <button type="button" class="btn btn-known" id="btn-known">Kann ich</button>
+        </div>
+        <div class="run-tools">
+          <button type="button" class="btn btn-quiet" id="btn-undo">Rückgängig</button>
+          <button type="button" class="btn btn-quiet" id="btn-skip">Überspringen</button>
+          <button type="button" class="btn btn-quiet" id="btn-stop">Beenden</button>
+        </div>
+        <p class="keys">Tasten: Leertaste umdrehen · ← nochmal · → kann ich · ↓ überspringen · Z rückgängig · Esc beenden</p>
+      </div>
 
-    <div class="completion" id="completion-area" style="display: none;">
-        <img src="path_to_your_gif.gif" alt="Completion GIF" id="completion-gif">
-        <button id="restart">Nochmal dieselben Karten lernen</button>
-    </div>
+      <div id="lernen-fertig" class="done" hidden>
+        <img src="path_to_your_gif.gif" alt="">
+        <p id="done-text"></p>
+        <div class="done-actions">
+          <button type="button" class="btn btn-primary" id="done-again"></button>
+          <button type="button" class="btn" id="done-repeat">Ganzen Stapel nochmal</button>
+          <button type="button" class="btn" id="done-hot">Hot-Rotation lernen</button>
+          <button type="button" class="btn btn-quiet" id="done-back">Zurück</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-eintragen" aria-label="Eintragen" hidden>
+      <div class="panel" id="login-needed" hidden>
+        <h2>Nur angemeldet</h2>
+        <p>Eigene Vokabeln eintragen, ändern und einlesen geht nur angemeldet. Lernen geht auch so.</p>
+        <p id="login-row"><a class="btn btn-primary" id="login-link" href="#">Anmelden</a></p>
+      </div>
+      <form id="add-form" class="panel" autocomplete="off">
+        <h2 id="add-title">Vokabel eintragen</h2>
+        <label class="field"><span id="add-word-label">Spanisch</span>
+          <input id="add-word" name="word" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
+        <label class="field"><span>Deutsch</span>
+          <input id="add-de" name="de" lang="de" enterkeyhint="done"></label>
+        <label class="field"><span>Notiz <small>(optional)</small></span>
+          <input id="add-note" name="note" placeholder="Beispielsatz, wo gehört …" enterkeyhint="done"></label>
+        <div id="add-similar" class="similar" hidden></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="add-submit">Speichern</button>
+          <button type="button" class="btn btn-quiet" id="add-cancel" hidden>Abbrechen</button>
+        </div>
+        <p class="hint">Eine Seite reicht, die andere ergänzt du später. Neue Karten kommen ganz oben in die Hot-Rotation.</p>
+      </form>
+      <h2>Zuletzt eingetragen</h2>
+      <p class="hint" id="recent-empty">Noch keine eigenen Vokabeln in dieser Sprache.</p>
+      <ul class="rows" id="recent"></ul>
+    </section>
+
+    <section id="view-liste" aria-label="Liste" hidden>
+      <input type="search" id="list-search" placeholder="Suchen, in beiden Sprachen" aria-label="Suchen">
+      <div class="filters" role="group" aria-label="Filter">
+        <button type="button" data-filter="all"></button>
+        <button type="button" data-filter="hot"></button>
+        <button type="button" data-filter="new"></button>
+        <button type="button" data-filter="known"></button>
+        <button type="button" data-filter="own"></button>
+        <button type="button" data-filter="incomplete"></button>
+      </div>
+      <div class="bulk">
+        <span id="list-count"></span>
+        <label>Alle angezeigten auf
+          <select id="bulk-status">
+            <option value="">…</option>
+            <option value="hot">Hot</option>
+            <option value="known">Gekonnt</option>
+            <option value="new">Neu</option>
+          </select>
+        </label>
+      </div>
+      <ul class="rows" id="list"></ul>
+
+      <div class="panel panel-after">
+        <h2>Einstellungen</h2>
+        <label class="deck">Hot-Rotation füllt sich auf bis
+          <select id="hot-size">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+          Karten</label>
+        <p class="hint">Was du selbst hineinlegst (eigene Vokabeln, „Nochmal“ im Stapel), kommt immer dazu, auch über diese Zahl hinaus.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Sicherung</h2>
+        <p class="hint" id="backup-hint">Eigene Vokabeln und Lernstand liegen nur in diesem Browser. Mit einer Sicherung bringst du sie auf ein anderes Gerät. Beim Einlesen gewinnt je Karte der neuere Stand, nichts wird überschrieben.</p>
+        <div class="deck">
+          <button type="button" class="btn" id="export">Sicherung herunterladen</button>
+          <label class="btn" for="import" id="import-label">Sicherung einlesen</label>
+          <input type="file" id="import" accept=".json,application/json" class="visually-hidden">
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
 
-<script src="vocabulary.js"></script>
-<script src="script.js"></script>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<noscript>Diese Seite braucht JavaScript.</noscript>
+<script src="js/config.js"></script>
+<script src="vocabulary.js"></script>
+<script src="js/model.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
