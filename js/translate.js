@@ -5,7 +5,10 @@
  *
  * Nachrichten (Feld art), nur mit der eingestellten Herkunft und nur mit window.parent:
  *   App -> Eltern  { art: 'uebersetzen', id, wort, sprache, von }
- *                  wort: die vorhandene Seite, 1 bis 60 Zeichen, ohne Steuerzeichen
+ *                  wort: die vorhandene Seite, 1 bis 60 Codepunkte, ohne Steuer- und Formatzeichen
+ *                  (Cc, Cf), ohne Zeilentrenner und ohne @, auch nicht nach NFKC (U+FF20, U+FE6B).
+ *                  Solche Eingaben weist die Gegenseite ab; die App schickt sie gar nicht erst,
+ *                  die Vokabel gilt gleich als nicht übersetzbar.
  *                  sprache: Sprache der Karte; von: Sprache von wort, also sprache oder 'de'
  *   Eltern -> App  { art: 'uebersetzung', id, ergebnis }
  *                  ergebnis: word, de, pos, article, lemma, example, example_de
@@ -34,11 +37,15 @@
   const MAX_PER_DAY = 100;       // Anfragen je Gerät und Tag
   const MAX_TRIES = 5;           // Anfragen je Vokabel und Tag
   const PAUSES = [60000, 300000, 900000, 3600000]; // 1, 5, 15, dann 60 Minuten
-  const WORD_MAX = 60;
-  const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
+  const WORD_MAX = 60;           // Codepunkte
+  // Steuer- und Formatzeichen sowie Zeilentrenner; \n und \r gehören zu Cc.
+  const FORBIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
   function validWord(word) {
-    return typeof word === 'string' && word.length >= 1 && word.length <= WORD_MAX && !CONTROL.test(word);
+    if (typeof word !== 'string') return false;
+    const length = [...word].length;
+    return length >= 1 && length <= WORD_MAX && !FORBIDDEN.test(word)
+      && !word.normalize('NFKC').includes('@'); // NFKC macht aus U+FF20 und U+FE6B ein @
   }
 
   // opts: parent (Fenster der Elternseite), parentOrigin, model (VokabelModel),

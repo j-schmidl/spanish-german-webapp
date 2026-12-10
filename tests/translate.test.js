@@ -287,3 +287,24 @@ test('Übersetzung: eine zu lange Eingabe wird nach dem Ändern wieder angefragt
   s.tr.kick();
   assert.deepEqual(s.sent.map((x) => x.message.wort), ['hola']);
 });
+
+test('Übersetzung: was die Gegenseite abweist, wird nicht geschickt (@ auch nach NFKC, Steuer- und Formatzeichen, Zeilentrenner, über 60 Codepunkte)', () => {
+  const cp = (n) => String.fromCodePoint(n);
+  const s = setup();
+  const sixty = 'a'.repeat(T.WORD_MAX - 1) + cp(0x1f600); // 60 Codepunkte, aber 61 UTF-16-Einheiten
+  const ok = s.add({ word: sixty });
+  // Wie aus einer eingelesenen Sicherung oder dem Abgleich, also ohne die Bereinigung des Eingabefelds.
+  const words = [
+    'perro@gato', `${cp(0xff20)}notas`, `hola${cp(0xfe6b)}`, // @, Vollbreiten-@, kleines @
+    `ho${cp(0x200b)}la`, `hola${cp(0x202e)}`, `a${cp(0x85)}b`, // Cf, Cf, Cc
+    `hola${cp(0x2028)}adiós`, `hola${cp(0x2029)}`, // Zeilen- und Absatztrenner
+    'a'.repeat(T.WORD_MAX) + cp(0x1f600), // 61 Codepunkte
+  ];
+  const bad = words.map((word) => Object.assign(s.add({ word: 'x' }), { word }));
+  bad.push(Object.assign(s.add({ de: 'x' }), { de: 'Haus@' }));
+  s.tr.start();
+  s.clock.advance(0);
+  assert.deepEqual(s.sent.map((x) => x.message.wort), [sixty]);
+  bad.forEach((rec, i) => assert.equal(M.findOwn(s.state, rec.id).translated, 'failed', `Fall ${i + 1}`));
+  assert.equal(M.findOwn(s.state, ok.id).translated, 'open');
+});
