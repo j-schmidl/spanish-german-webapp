@@ -180,6 +180,9 @@ test('Abweichungen sind richtig gekennzeichnet', () => {
   assert.equal(byInf('ir').irr.ger, true);
   assert.deepEqual(byInf('jugar').irr.indef, [0]);
   assert.deepEqual(byInf('comer').irr, {});
+  // Participio mit Akzent (Akzentverschiebung) zählt als Abweichung, regelmäßige nicht
+  for (const inf of ['leer', 'creer', 'caer', 'reír']) assert.equal(byInf(inf).irr.part, true, `${inf}: part`);
+  for (const inf of ['hablar', 'comer', 'vivir', 'construir', 'seguir', 'oler']) assert.equal(byInf(inf).irr.part, undefined, `${inf}: part`);
 });
 
 test('der Erzeuger ergibt genau die eingecheckte verben.js', () => {

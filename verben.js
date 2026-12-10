@@ -133,7 +133,7 @@ const verbData = {
         "ger": "leyendo",
         "part": "leído",
         "t": { "pres": ["leo", "lees", "lee", "leemos", "leéis", "leen"], "indef": ["leí", "leíste", "leyó", "leímos", "leísteis", "leyeron"], "imperf": ["leía", "leías", "leía", "leíamos", "leíais", "leían"], "fut": ["leeré", "leerás", "leerá", "leeremos", "leeréis", "leerán"], "cond": ["leería", "leerías", "leería", "leeríamos", "leeríais", "leerían"], "subj": ["lea", "leas", "lea", "leamos", "leáis", "lean"], "imp": [null, "lee", "lea", "leamos", "leed", "lean"] },
-        "irr": { "indef": [1, 2, 3, 4, 5], "ger": true }
+        "irr": { "indef": [1, 2, 3, 4, 5], "ger": true, "part": true }
       },
       "g29": {
         "inf": "escribir",
@@ -203,7 +203,7 @@ const verbData = {
         "ger": "creyendo",
         "part": "creído",
         "t": { "pres": ["creo", "crees", "cree", "creemos", "creéis", "creen"], "indef": ["creí", "creíste", "creyó", "creímos", "creísteis", "creyeron"], "imperf": ["creía", "creías", "creía", "creíamos", "creíais", "creían"], "fut": ["creeré", "creerás", "creerá", "creeremos", "creeréis", "creerán"], "cond": ["creería", "creerías", "creería", "creeríamos", "creeríais", "creerían"], "subj": ["crea", "creas", "crea", "creamos", "creáis", "crean"], "imp": [null, "cree", "crea", "creamos", "creed", "crean"] },
-        "irr": { "indef": [1, 2, 3, 4, 5], "ger": true }
+        "irr": { "indef": [1, 2, 3, 4, 5], "ger": true, "part": true }
       },
       "g39": {
         "inf": "conocer",
@@ -413,7 +413,7 @@ const verbData = {
         "ger": "cayendo",
         "part": "caído",
         "t": { "pres": ["caigo", "caes", "cae", "caemos", "caéis", "caen"], "indef": ["caí", "caíste", "cayó", "caímos", "caísteis", "cayeron"], "imperf": ["caía", "caías", "caía", "caíamos", "caíais", "caían"], "fut": ["caeré", "caerás", "caerá", "caeremos", "caeréis", "caerán"], "cond": ["caería", "caerías", "caería", "caeríamos", "caeríais", "caerían"], "subj": ["caiga", "caigas", "caiga", "caigamos", "caigáis", "caigan"], "imp": [null, "cae", "caiga", "caigamos", "caed", "caigan"] },
-        "irr": { "pres": [0], "indef": [1, 2, 3, 4, 5], "subj": [0, 1, 2, 3, 4, 5], "imp": [2, 3, 5], "ger": true }
+        "irr": { "pres": [0], "indef": [1, 2, 3, 4, 5], "subj": [0, 1, 2, 3, 4, 5], "imp": [2, 3, 5], "ger": true, "part": true }
       },
       "g70": {
         "inf": "morir",
@@ -441,7 +441,7 @@ const verbData = {
         "ger": "riendo",
         "part": "reído",
         "t": { "pres": ["río", "ríes", "ríe", "reímos", "reís", "ríen"], "indef": ["reí", "reíste", "rio", "reímos", "reísteis", "rieron"], "imperf": ["reía", "reías", "reía", "reíamos", "reíais", "reían"], "fut": ["reiré", "reirás", "reirá", "reiremos", "reiréis", "reirán"], "cond": ["reiría", "reirías", "reiría", "reiríamos", "reiríais", "reirían"], "subj": ["ría", "rías", "ría", "riamos", "riais", "rían"], "imp": [null, "ríe", "ría", "riamos", "reíd", "rían"] },
-        "irr": { "pres": [0, 1, 2, 3, 5], "indef": [1, 2, 3, 4, 5], "fut": [0, 1, 2, 3, 4, 5], "cond": [0, 1, 2, 3, 4, 5], "subj": [0, 1, 2, 3, 4, 5], "imp": [1, 2, 3, 5], "ger": true }
+        "irr": { "pres": [0, 1, 2, 3, 5], "indef": [1, 2, 3, 4, 5], "fut": [0, 1, 2, 3, 4, 5], "cond": [0, 1, 2, 3, 4, 5], "subj": [0, 1, 2, 3, 4, 5], "imp": [1, 2, 3, 5], "ger": true, "part": true }
       },
       "g74": {
         "inf": "llorar",

@@ -48,7 +48,10 @@ function irregularMarks(inf, spec, res) {
     if (idx.length) irr[tense] = idx;
   }
   if (res.ger !== naive.ger) irr.ger = true;
-  if (res.part !== naive.part) irr.part = true;
+  // Participio ohne Besonderheit: immer -ado / -ido, auch nach Vokal (leído trägt also einen Akzent mehr).
+  const S = inf.slice(0, -2);
+  const naivePart = S + (/ar$/.test(inf) ? 'ado' : 'ido');
+  if (res.part !== naivePart) irr.part = true;
   return irr;
 }
 
