@@ -273,7 +273,7 @@ const vocabularyData = [
   { id: "g255", de: "Zimmer", es: "habitación", fr: "chambre" },
   { id: "g256", de: "Küche", es: "cocina", fr: "cuisine" },
   { id: "g257", de: "Schlafzimmer", es: "dormitorio", fr: "chambre à coucher" },
-  { id: "g258", de: "Badezimmer", es: "baño", fr: "salle de bains" },
+  { id: "g258", de: "Badezimmer", es: "baño", fr: "salle de bain" },
 
   // --- Time ---
   { id: "g259", de: "Zeit", es: "tiempo", fr: "temps" },
@@ -576,7 +576,7 @@ const vocabularyData = [
   // --- Emotions & States ---
   { id: "g537", de: "Freude", es: "alegría", fr: "joie" },
   { id: "g538", de: "Trauer", es: "tristeza", fr: "tristesse" },
-  { id: "g539", de: "Wut", es: "rabia", fr: "colère" },
+  { id: "g539", de: "Wut", es: "ira", fr: "colère" },
   { id: "g540", de: "Überraschung", es: "sorpresa", fr: "surprise" },
   { id: "g541", de: "Langeweile", es: "aburrimiento", fr: "ennui" },
   { id: "g542", de: "Stolz", es: "orgullo", fr: "fierté" },
@@ -599,7 +599,7 @@ const vocabularyData = [
   { id: "g555", de: "Punkt", es: "punto", fr: "point" },
   { id: "g556", de: "Moment", es: "momento", fr: "moment" },
   { id: "g557", de: "Sache", es: "cosa", fr: "chose" },
-  { id: "g558", de: "Ding", es: "cosa", fr: "chose" },
+  { id: "g558", de: "Ding", es: "cosa", fr: "truc" },
   { id: "g559", de: "Thema", es: "tema", fr: "sujet" },
   { id: "g560", de: "Fall", es: "caso", fr: "cas" },
   { id: "g561", de: "Wert", es: "valor", fr: "valeur" },
@@ -638,6 +638,6 @@ const vocabularyData = [
   { id: "g594", de: "Gott", es: "Dios", fr: "Dieu" },
   { id: "g595", de: "Seele", es: "alma", fr: "âme" },
   { id: "g596", de: "Schuld", es: "culpa", fr: "culpabilité" },
-  { id: "g597", de: "Rechnung", es: "factura", fr: "facture" },
+  { id: "g597", de: "Rechnung", es: "cuenta", fr: "facture" },
   { id: "g598", de: "Geschmack", es: "gusto", fr: "goût" },
 ];
