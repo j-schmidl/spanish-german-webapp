@@ -1,6 +1,6 @@
 # Vokabeln
 
-Karteikarten für Spanisch und Französisch mit Deutsch, gebaut fürs Handy. Eine statische Seite ohne Build-Schritt und ohne fremde Ressourcen: `index.html` im Browser öffnen genügt.
+Karteikarten für Spanisch und Französisch mit Deutsch, gebaut fürs Handy. Eine statische Seite ohne Build-Schritt und ohne fremde Ressourcen: Zum Lernen genügt es, `index.html` im Browser zu öffnen.
 
 ## Lernen
 
@@ -25,7 +25,7 @@ Tasten am Rechner: Leertaste dreht um, ← nochmal, → kann ich, ↓ übersprin
 
 ## Eintragen
 
-Unterwegs gehörte Wörter trägst du unter „Eintragen“ ein:
+Unterwegs gehörte Wörter trägst du unter „Eintragen“ ein. Das geht nur angemeldet, siehe [Eingebettet betreiben](#eingebettet-betreiben).
 
 - **Eine Seite reicht**, die Übersetzung kannst du später ergänzen. Bis dahin steht die Karte in der Liste unter „Ohne Übersetzung“.
 - **Vollständige Karten** kommen ganz oben in die Hot-Rotation.
@@ -42,7 +42,7 @@ Die Liste ist durchsuchbar, in beiden Sprachen und auch ohne Akzente („manana�
 ## Daten
 
 - **Speicherort:** Eigene Vokabeln und Lernstand liegen im Browser (`localStorage`, Schlüssel `vokabeln-v1`), je Sprache getrennt. Die App liest und schreibt nur Schlüssel, die mit `vokabeln-` beginnen, und kommt so anderen Seiten derselben Herkunft nicht in die Quere. Die Daten kommen nie in dieses Repo.
-- **Sicherung:** Unter „Liste“ herunterladen und auf einem anderen Gerät einlesen. Beim Einlesen gewinnt je Karte der neuere Stand, nichts wird überschrieben. Gelöschte Karten bleiben als Grabstein mit Zeitstempel stehen, damit sie nicht zurückkommen.
+- **Sicherung:** Unter „Liste“ herunterladen und auf einem anderen Gerät einlesen; einlesen nur angemeldet. Beim Einlesen gewinnt je Karte der neuere Stand, nichts wird überschrieben. Gelöschte Karten bleiben als Grabstein mit Zeitstempel stehen, damit sie nicht zurückkommen.
 - **Zwei offene Tabs** führen ihre Stände zusammen, statt sich zu überschreiben.
 - **Grundwortschatz:** `vocabulary.js`. Jeder Eintrag hat eine feste ID (`g1` …). Sie ist der Schlüssel für den Lernstand und wird nie geändert oder neu vergeben.
 
@@ -56,7 +56,7 @@ Die App kann in einer anderen Seite eingebettet laufen. Die Elternseite übernim
 - **Einstellungen:** stehen in [js/config.js](js/config.js) und werden beim Ausliefern ersetzt.
   - `parentOrigin`: die Herkunft der Elternseite, ohne Pfad und ohne Schrägstrich am Ende. Nur von dort nimmt die App Nachrichten an, und nur dorthin schickt sie welche.
   - `loginUrl`: Ziel des Links „Anmelden“. Leer: `parentOrigin`.
-- **Nur angemeldet eintragen:** Ist `parentOrigin` gesetzt und wird die App allein aufgerufen, kann man nur lernen. Eigene Vokabeln eintragen, ändern, löschen und eine Sicherung einlesen geht dann nur eingebettet, also angemeldet. Herunterladen geht immer. Ohne `parentOrigin` gibt es keine Anmeldung, und alles ist frei.
+- **Nur angemeldet eintragen:** Eigene Vokabeln eintragen, ändern, löschen und eine Sicherung einlesen geht nur eingebettet in die Elternseite aus `parentOrigin`, also angemeldet. Allein aufgerufen kann man nur lernen, ohne `parentOrigin` immer. Lernen und Herunterladen gehen immer.
 
 Die Seite kommt ohne Inline-Skripte und Inline-Styles aus und läuft daher unter einer strengen Content-Security-Policy (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'`).
 

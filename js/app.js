@@ -14,9 +14,9 @@
   const VIEWS = ['lernen', 'eintragen', 'liste'];
   const CONFIG = { parentOrigin: '', loginUrl: '', ...(window.VokabelConfig || {}) };
   const EMBEDDED = window.parent !== window;
-  // Gibt es eine einbettende Seite mit Anmeldung, kann man allein aufgerufen nur lernen. Eigene
-  // Vokabeln eintragen, ändern, löschen und einlesen geht dann nur eingebettet, also angemeldet.
-  const LOCKED = !!CONFIG.parentOrigin && !EMBEDDED;
+  // Eigene Vokabeln eintragen, ändern, löschen und einlesen geht nur angemeldet, also eingebettet in
+  // die Seite aus parentOrigin. Allein aufgerufen, und ohne parentOrigin immer, kann man nur lernen.
+  const LOCKED = !(EMBEDDED && CONFIG.parentOrigin);
   const LOCKED_TEXT = 'Eigene Vokabeln eintragen, ändern und einlesen geht nur angemeldet.';
 
   let storage = null;
@@ -60,7 +60,7 @@
     return new Map(M.cardsFor(state, VOCAB, lang()).map((card) => [card.id, card]));
   }
 
-  // Für alles, was eigene Vokabeln anlegt oder ändert: gesperrt, wenn allein aufgerufen.
+  // Für alles, was eigene Vokabeln anlegt oder ändert: gesperrt ohne Anmeldung.
   function refuseLocked() {
     if (!LOCKED) return false;
     toast(LOCKED_TEXT);
@@ -835,9 +835,11 @@
 
   /* ---------- Einbettung und Abgleich ---------- */
 
-  // Allein aufgerufen, obwohl es eine Anmeldung gibt: Eintragen und Einlesen weisen zur Anmeldung.
+  // Ohne Anmeldung: Eintragen und Einlesen sind gesperrt. Gibt es eine Anmeldung, weist der Link dorthin.
   function applyLock() {
-    $('login-link').href = CONFIG.loginUrl || CONFIG.parentOrigin;
+    const loginUrl = CONFIG.loginUrl || CONFIG.parentOrigin;
+    if (loginUrl) $('login-link').href = loginUrl;
+    $('login-row').hidden = !loginUrl;
     $('import-label').hidden = true;
     $('import').disabled = true;
     $('backup-hint').textContent = 'Der Lernstand liegt nur in diesem Browser. Herunterladen geht jederzeit; '
