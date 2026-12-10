@@ -20,7 +20,7 @@ in einem leeren Arbeitsordner (macOS ergänzt `__CF_USER_TEXT_ENCODING`). Das Sk
 {"wort": "madrugo", "sprache": "es", "von": "es"}
 ```
 
-- `wort`: 1 bis 60 Zeichen, ein Wort oder eine kurze feste Wendung, ohne Steuerzeichen, Zeilenumbruch und unsichtbare Formatzeichen.
+- `wort`: 1 bis 60 Zeichen, ein Wort oder eine kurze feste Wendung, ohne Steuerzeichen, Zeilenumbruch und unsichtbare Formatzeichen, und **ohne `@`**, auch nicht nach NFKC-Normalisierung (also auch kein `＠` U+FF20 oder `﹫` U+FE6B). Grund: Claude Code baut `@pfad` im Prompt als Datei-Anhang ein, selbst mit `--tools ""`; der Dateiinhalt ginge ans Modell. Das Skript weist solche Wörter mit Exit 4 ab, ohne `claude` zu starten. Der Dienst sollte dieselbe Regel prüfen.
 - `sprache`: Fremdsprache der Karte, `es` (gemessen) oder `fr` (gemessen).
 - `von`: Sprache von `wort`, nur `sprache` oder `de`.
 
@@ -73,7 +73,7 @@ Das Ergebnis steht im Feld `structured_output` der JSON-Hülle. Warum diese Opti
 - `--system-prompt`: ersetzt den Standard-Prompt; das Wort ist darin als reiner Text beschrieben, nie als Auftrag.
 - `--json-schema`: begrenzt die Ausgabe auf die festen Felder. Das Skript prüft sie danach noch einmal selbst.
 - Arbeitsordner: ein leerer, danach gelöschter temporärer Ordner, damit kein `CLAUDE.md` aus der Umgebung gelesen wird.
-- Umgebung für `claude`: nur `HOME`, `USER`, `LOGNAME`, `PATH`, `LANG` und `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. **`USER` (oder `LOGNAME`) ist nötig**: Unter `env -i` ohne beide meldet `claude` „Not logged in“, weil es die Anmeldung im Schlüsselbund nicht findet. Das Skript setzt beide selbst aus dem Konto des Nutzers, der Startbefehl muss sie nicht liefern.
+- Umgebung für `claude`: nur `HOME`, `USER`, `LOGNAME`, `PATH`, `LANG` und `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, `CLAUDE_CODE_DISABLE_FILE_MENTIONS=1` und `CLAUDE_CODE_DISABLE_ATTACHMENTS=1`. Die letzten beiden sind die zweite Schicht gegen `@pfad` (gemessen: mit einer 23-KB-Datei im Pfad 15.608 Eingabe-Tokens ohne, 1.239 und 1.040 mit der Variable; Pfad auf eine fehlende Datei etwa 1.160). Sie stehen nicht in `claude --help`; die erste Schicht ist die Eingabeprüfung. `--input-format stream-json` ändert nichts (15.608 Tokens). Das `CLAUDE.md` eines Elternordners des Arbeitsordners lädt `claude` mit `--setting-sources ""` nicht (gemessen), deshalb bleibt der Arbeitsordner ein gewöhnlicher temporärer Ordner. **`USER` (oder `LOGNAME`) ist nötig**: Unter `env -i` ohne beide meldet `claude` „Not logged in“, weil es die Anmeldung im Schlüsselbund nicht findet. Das Skript setzt beide selbst aus dem Konto des Nutzers, der Startbefehl muss sie nicht liefern.
 - `--bare` wird bewusst nicht benutzt: Es liest den Schlüsselbund nicht und bräuchte einen API-Schlüssel.
 
 ## Installation
@@ -93,7 +93,7 @@ python3 -m unittest discover -s mac/tests -v
 
 Ohne Netz: Ein Ersatz für `claude` (ein kleines Python-Skript) steht über `SPANISCH_APP_CLAUDE` und `SPANISCH_APP_ZEITLIMIT`. Beide Variablen gibt es nur für die Tests; der Dienst startet mit leerer Umgebung, dort sind sie nie gesetzt, und das Zeitlimit lässt sich damit nur verkürzen.
 
-Die Tests decken ab: gültige Aufrufe in beiden Richtungen und auf Französisch, ungültige Eingaben (Länge, Steuer- und Richtungszeichen, falsche Sprachen), Exit 3, Zeitüberschreitung (claude beendet, Exit 5), `claude` in derselben Prozessgruppe wie das Skript, kaputte Ausgaben, fehlendes `claude`, kein Wort in Argumenten oder stderr, Übereinstimmung von Schemas und Skript, die Installation.
+Die Tests decken ab: gültige Aufrufe in beiden Richtungen und auf Französisch, ungültige Eingaben (Länge, Steuer- und Richtungszeichen, `@` auch als `＠` und `﹫`, falsche Sprachen), Exit 3, Zeitüberschreitung (claude beendet, Exit 5), `claude` in derselben Prozessgruppe wie das Skript, kaputte Ausgaben, fehlendes `claude`, kein Wort in Argumenten oder stderr, Übereinstimmung von Schemas und Skript, die Installation.
 
 ## Messung
 

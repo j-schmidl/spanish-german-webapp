@@ -140,6 +140,26 @@ class GueltigeAufrufe(unittest.TestCase):
         schema = json.loads(argv[argv.index("--json-schema") + 1])
         self.assertFalse(schema["additionalProperties"])
 
+    def test_prompt_beginnt_immer_mit_klammer(self):
+        for wort in ("/help", "!ls", "#x", "-p", "{", "  /clear"):
+            with self.subTest(wort):
+                e = Ersatz(self, antwort_skript(GUTE_ANTWORT))
+                ausfuehren(eingabe(wort), e)
+                stdin = e.aufruf()["stdin"]
+                self.assertTrue(stdin.startswith("{"), stdin)
+                self.assertEqual(json.loads(stdin), {"wort": wort.strip()})
+
+    def test_umgebung_sperrt_dateianhaenge(self):
+        e = Ersatz(self, "import os\nopen(%r, 'w').write(json.dumps({k: os.environ.get(k) for k in "
+                         "('CLAUDE_CODE_DISABLE_FILE_MENTIONS', 'CLAUDE_CODE_DISABLE_ATTACHMENTS')}))\n"
+                         % (os.path.join(tempfile.gettempdir(), "uebersetzen-test-env-%d" % os.getpid()),)
+                         + antwort_skript(GUTE_ANTWORT))
+        marke = os.path.join(tempfile.gettempdir(), "uebersetzen-test-env-%d" % os.getpid())
+        self.addCleanup(lambda: os.path.exists(marke) and os.remove(marke))
+        self.assertEqual(ausfuehren(eingabe(), e).returncode, 0)
+        with open(marke) as f:
+            self.assertEqual(json.load(f), {"CLAUDE_CODE_DISABLE_FILE_MENTIONS": "1", "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1"})
+
     def test_umgebung_fuer_claude_ist_klein_aber_hat_user(self):
         e = Ersatz(self, antwort_skript(GUTE_ANTWORT))
         ausfuehren(eingabe(), e)
@@ -177,6 +197,13 @@ class UngueltigeEingabe(unittest.TestCase):
             "nullzeichen": eingabe(GEHEIM + "\x00"),
             "unicode-zeilentrenner": eingabe(GEHEIM + ZEILENTRENNER + "x"),
             "richtungszeichen": eingabe(GEHEIM + RICHTUNGSZEICHEN),
+            "at mit pfad": eingabe("a @/etc/hosts b"),
+            "nur at und pfad": eingabe("@/etc/hosts"),
+            "at mit home": eingabe("x @~/.ssh/config"),
+            "at allein": eingabe("@"),
+            "at mitten im wort": eingabe("ab@cd"),
+            "at vollbreit": eingabe("a " + chr(0xFF20) + "/etc/hosts b"),
+            "at klein": eingabe("a " + chr(0xFE6B) + "/etc/hosts b"),
             "wort keine zeichenkette": {"wort": 5, "sprache": "es", "von": "es"},
             "sprache unbekannt": eingabe(sprache="it", von="it"),
             "von ist die andere fremdsprache": eingabe(sprache="es", von="fr"),

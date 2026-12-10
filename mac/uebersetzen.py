@@ -128,6 +128,11 @@ def eingabe_lesen(stream):
     wort = wort.strip()
     if not 1 <= len(wort) <= MAX_WORT or hat_steuerzeichen(wort):
         raise Abbruch(4, "wort ungültig")
+    # Kein "@": claude baut "@pfad" im Prompt als Datei-Anhang ein, auch ohne Werkzeuge.
+    # Auch nach NFKC geprüft, damit kein Zeichen (etwa U+FF20) zu "@" werden kann.
+    normal = unicodedata.normalize("NFKC", wort)
+    if "@" in wort or "@" in normal or hat_steuerzeichen(normal):
+        raise Abbruch(4, "wort ungültig")
     return wort, sprache, von
 
 
@@ -141,6 +146,9 @@ def claude_umgebung():
         "PATH": "/usr/bin:/bin",
         "LANG": "de_DE.UTF-8",
         "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        # Zweite Schicht gegen "@pfad" im Prompt (gemessen: 15608 statt 1239 Eingabe-Tokens).
+        "CLAUDE_CODE_DISABLE_FILE_MENTIONS": "1",
+        "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1",
     }
 
 
