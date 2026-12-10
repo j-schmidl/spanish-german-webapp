@@ -70,7 +70,7 @@ const vocabularyData = [
   { id: "g64", de: "erinnern", es: "recordar", fr: "se souvenir" },
   { id: "g65", de: "wählen", es: "elegir", fr: "choisir" },
   { id: "g66", de: "tragen", es: "llevar", fr: "porter" },
-  { id: "g67", de: "sitzen", es: "sentar", fr: "s'asseoir" },
+  { id: "g67", de: "sich setzen", es: "sentarse", fr: "s'asseoir" },
   { id: "g68", de: "stehen", es: "estar de pie", fr: "se lever" },
   { id: "g69", de: "fallen", es: "caer", fr: "tomber" },
   { id: "g70", de: "sterben", es: "morir", fr: "mourir" },
