@@ -451,3 +451,56 @@ textarea {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* ---------- Konjugation ---------- */
+
+.konj-open { display: block; margin: 12px auto 0; }
+
+.konj {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  padding: 16px 16px 40px;
+  background: var(--bg);
+}
+
+.konj > * { max-width: 640px; margin-inline: auto; }
+.konj-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.konj-head h2 { margin: 0; font-size: 1.5rem; }
+.konj-sub { margin-top: 4px; margin-bottom: 8px; color: var(--muted); }
+.konj-sub .irr { font-weight: 700; color: var(--hot); }
+.konj-tense { margin-top: 16px; }
+.konj-tense h3 { margin: 0 0 6px; font-size: 1rem; }
+.konj-es { color: var(--muted); font-size: .875rem; font-weight: 400; }
+
+.konj-table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  border-spacing: 0;
+  background: #fff;
+}
+
+.konj-table th,
+.konj-table td { border-top: 1px solid var(--line); }
+.konj-table tr:first-child th,
+.konj-table tr:first-child td { border-top: 0; }
+.konj-table th { width: 42%; padding: 6px 10px; color: var(--muted); font-weight: 400; text-align: left; }
+.konj-table td { padding: 2px 4px; }
+
+.konj-form {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.konj-form.irr { color: var(--hot); font-weight: 700; }
+.konj-covered .konj-form:not(.shown) { background: var(--line); color: transparent; cursor: pointer; }

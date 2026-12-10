@@ -23,6 +23,11 @@ Im Stapel legt „Nochmal“ die Karte in die Hot-Rotation. Am Ende lassen sich 
 
 Tasten am Rechner: Leertaste dreht um, ← nochmal, → kann ich, ↓ überspringen, Z rückgängig, Esc beendet.
 
+**Konjugation:** Für die spanischen Verben des Grundwortschatzes gibt es Tabellen, auf der Karte nach dem Umdrehen und in der Liste, jeweils über „Konjugation“.
+- Alle Zeiten, dazu Perfekt und verneinter Imperativ, die aus haber und dem Subjuntivo abgeleitet sind.
+- Fett steht, was vom regelmäßigen Muster abweicht.
+- Mit „Formen verdecken“ fragst du dich selbst ab: Antippen deckt eine Form auf.
+
 ## Eintragen
 
 Unterwegs gehörte Wörter trägst du unter „Eintragen“ ein. Das geht nur angemeldet, siehe [Eingebettet betreiben](#eingebettet-betreiben).
@@ -78,4 +83,6 @@ npm test    # Lernlogik, Speicher, Abgleich und Übersetzung, mit node:test (Nod
 | `js/translate.js` | Übersetzung über die einbettende Seite: Warteschlange mit Grenzen |
 | `js/config.js` | Einstellungen für den Betrieb |
 | `vocabulary.js` | Grundwortschatz Deutsch, Spanisch, Französisch |
+| `verben.js` | Konjugationstabellen der spanischen Verben, erzeugt von `tools/konjugation/` |
+| `js/verbs.js` | bereitet eine Tabelle zum Anzeigen auf, mit abgeleitetem Perfekt und verneintem Imperativ |
 | `tests/` | Tests |

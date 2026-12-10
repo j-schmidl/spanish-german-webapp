@@ -86,6 +86,7 @@
           <button type="button" class="btn btn-quiet" id="btn-skip">Überspringen</button>
           <button type="button" class="btn btn-quiet" id="btn-stop">Beenden</button>
         </div>
+        <button type="button" class="btn btn-small konj-open" id="btn-konj" hidden>Konjugation</button>
         <p class="keys">Tasten: Leertaste umdrehen · ← nochmal · → kann ich · ↓ überspringen · Z rückgängig · Esc beenden</p>
       </div>
 
@@ -211,15 +212,28 @@
   </main>
 </div>
 
+<section class="konj" id="konj" role="dialog" aria-modal="true" aria-labelledby="konj-title" hidden>
+  <div class="konj-head">
+    <h2 id="konj-title"></h2>
+    <button type="button" class="btn" id="konj-close">Schließen</button>
+  </div>
+  <p class="konj-sub" id="konj-sub"></p>
+  <label class="check"><input type="checkbox" id="konj-cover"> Formen verdecken, zum Abfragen antippen</label>
+  <div id="konj-body"></div>
+  <p class="hint">Fett: Die Form weicht vom regelmäßigen Muster ab, auch nur in Schreibung oder Akzent.</p>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <noscript>Diese Seite braucht JavaScript.</noscript>
 <script src="js/config.js"></script>
 <script src="vocabulary.js"></script>
+<script src="verben.js"></script>
 <script src="js/model.js"></script>
 <script src="js/store.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/translate.js"></script>
+<script src="js/verbs.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
