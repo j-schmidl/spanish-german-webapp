@@ -7,7 +7,9 @@
  *   settings  Sprache, Richtung, Größe der Hot-Rotation, Größe des Stapels „Neueste“
  *   own       eigene Vokabeln. Inhalt mit eigenem Zeitstempel t:
  *             { id, lang, word, de, note, added, t, translated, deleted? }
- *             Optional, von späteren Stufen gefüllt: pos (Wortart), article, lemma (Grundform),
+ *             translated: 'manual' (beide Seiten eingetragen), 'open' (wartet auf Übersetzung),
+ *             'done' (übersetzt), 'failed' (nicht übersetzbar, bis die Vokabel geändert wird).
+ *             Optional, von der Übersetzung gefüllt: pos (Wortart), article, lemma (Grundform),
  *             example, example_de. Unbekannte Felder bleiben beim Laden und Zusammenführen erhalten.
  *   progress  Lernstand je Sprache, getrennt vom Inhalt und mit eigenem Zeitstempel t:
  *             hot   Reihenfolge der Hot-Rotation, vorne = als Nächstes
@@ -291,6 +293,47 @@
     rec.t = now;
   }
 
+  /* ---------- Übersetzung ---------- */
+
+  const TRANSLATION_FIELDS = ['word', 'de', 'pos', 'article', 'lemma', 'example', 'example_de'];
+  const FIELD_MAX = 500;
+
+  // Was von einer eigenen Vokabel übersetzt werden soll: die Seite, die da ist. null, wenn sie nicht
+  // auf eine Übersetzung wartet.
+  function translationInput(rec) {
+    if (!rec || rec.deleted || rec.translated !== 'open' || (rec.word && rec.de)) return null;
+    if (rec.word) return { wort: rec.word, sprache: rec.lang, von: rec.lang };
+    if (rec.de) return { wort: rec.de, sprache: rec.lang, von: 'de' };
+    return null;
+  }
+
+  // Übernimmt eine Übersetzung, aber nur, solange die Vokabel darauf wartet und seit der Anfrage
+  // unverändert ist (t wie damals). Gefüllt werden nur leere Felder. Ist die Karte danach vollständig,
+  // kommt sie ganz oben in die Hot-Rotation; sonst gilt sie als nicht übersetzbar. true: übernommen.
+  function applyTranslation(state, id, result, sentT, now) {
+    const rec = findOwn(state, id);
+    if (!rec || rec.translated !== 'open' || rec.t !== sentT || !isObject(result)) return false;
+    for (const field of TRANSLATION_FIELDS) {
+      const value = typeof result[field] === 'string' ? clean(result[field]).slice(0, FIELD_MAX) : '';
+      if (value && !rec[field]) rec[field] = value;
+    }
+    rec.t = now;
+    const complete = !!(rec.word && rec.de);
+    rec.translated = complete ? 'done' : 'failed';
+    if (complete && statusOf(state, rec.lang, id) === 'new') setStatus(state, rec.lang, id, 'hot', now, { front: true });
+    return true;
+  }
+
+  // Die Übersetzung scheitert an der Eingabe: Die Vokabel wartet nicht mehr darauf, bis sie geändert
+  // wird. Nur, solange sie seit der Anfrage unverändert ist. true: vermerkt.
+  function failTranslation(state, id, sentT, now) {
+    const rec = findOwn(state, id);
+    if (!rec || rec.translated !== 'open' || rec.t !== sentT) return false;
+    rec.translated = 'failed';
+    rec.t = now;
+    return true;
+  }
+
   /* ---------- Ähnliche Einträge ---------- */
 
   const ARTICLE = /^(el|la|los|las|un|una|unos|unas|lo|le|les|der|die|das|den|dem|des|ein|eine|einen|einem|einer) /;
@@ -475,6 +518,7 @@
     emptyState, newId, isComplete, cardsFor, statusOf, setStatus, setStatusMany,
     refill, nextHot, markKnown, againInRotation, skipInRotation, againInDeck,
     deck, counts, findOwn, addOwn, updateOwn, deleteOwn, matchKey, findSimilar,
+    translationInput, applyTranslation, failTranslation,
     normalize, validateBackup, merge, sameData, restore,
   };
 });

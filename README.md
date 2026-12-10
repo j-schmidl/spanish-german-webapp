@@ -27,7 +27,7 @@ Tasten am Rechner: Leertaste dreht um, ← nochmal, → kann ich, ↓ übersprin
 
 Unterwegs gehörte Wörter trägst du unter „Eintragen“ ein. Das geht nur angemeldet, siehe [Eingebettet betreiben](#eingebettet-betreiben).
 
-- **Eine Seite reicht**, die Übersetzung kannst du später ergänzen. Bis dahin steht die Karte in der Liste unter „Ohne Übersetzung“.
+- **Eine Seite reicht.** Die andere ergänzt die App von selbst, samt Beispielsatz, wenn die einbettende Seite das Übersetzen anbietet (siehe unten); sonst ergänzt du sie später. Bis dahin steht die Karte in der Liste unter „Ohne Übersetzung“, mit der Übersetzung kommt sie ganz oben in die Hot-Rotation. Findet sich keine, steht dort „Nicht übersetzbar“, bis du die Karte änderst.
 - **Vollständige Karten** kommen ganz oben in die Hot-Rotation.
 - **Schon vorhanden?** Gibt es das Wort schon, zeigt die App den Eintrag. Mit einem Tipp legst du die vorhandene Karte in die Rotation. Artikel, Akzente und Groß- und Kleinschreibung zählen dabei nicht.
 
@@ -42,7 +42,7 @@ Die Liste ist durchsuchbar, in beiden Sprachen und auch ohne Akzente („manana�
 ## Daten
 
 - **Speicherort:** Eigene Vokabeln und Lernstand liegen im Browser (`localStorage`, Schlüssel `vokabeln-v1`), je Sprache getrennt. Die App liest und schreibt nur Schlüssel, die mit `vokabeln-` beginnen, und kommt so anderen Seiten derselben Herkunft nicht in die Quere. Die Daten kommen nie in dieses Repo.
-- **Sicherung:** Unter „Liste“ herunterladen und auf einem anderen Gerät einlesen; einlesen nur angemeldet. Beim Einlesen gewinnt je Karte der neuere Stand, nichts wird überschrieben. Gelöschte Karten bleiben als Grabstein mit Zeitstempel stehen, damit sie nicht zurückkommen.
+- **Sicherung:** Unter „Liste“ herunterladen und auf einem anderen Gerät einlesen; einlesen nur angemeldet. Wo Dateien nicht gehen, etwa eingebettet am Handy, geht beides auch als Text zum Kopieren und Einfügen. Beim Einlesen gewinnt je Karte der neuere Stand, nichts wird überschrieben. Gelöschte Karten bleiben als Grabstein mit Zeitstempel stehen, damit sie nicht zurückkommen.
 - **Zwei offene Tabs** führen ihre Stände zusammen, statt sich zu überschreiben.
 - **Grundwortschatz:** `vocabulary.js`. Jeder Eintrag hat eine feste ID (`g1` …). Sie ist der Schlüssel für den Lernstand und wird nie geändert oder neu vergeben.
 
@@ -56,6 +56,8 @@ Die App kann in einer anderen Seite eingebettet laufen. Die Elternseite übernim
 - **Einstellungen:** stehen in [js/config.js](js/config.js) und werden beim Ausliefern ersetzt.
   - `parentOrigin`: die Herkunft der Elternseite, ohne Pfad und ohne Schrägstrich am Ende. Nur von dort nimmt die App Nachrichten an, und nur dorthin schickt sie welche.
   - `loginUrl`: Ziel des Links „Anmelden“. Leer: `parentOrigin`.
+  - `translateLanguages`: Sprachen, für die die Elternseite übersetzt. Vorgabe `['es']`, leer: keine Übersetzung.
+- **Übersetzung:** Fehlt einer eigenen Vokabel eine Seite, fragt die App die Elternseite nach einer Übersetzung. Immer nur eine Anfrage, mit Abstand, Tageslimits und Pausen, wenn die Gegenseite nicht antwortet. Übernommen wird nur in leere Felder und nur, solange die Vokabel seit der Anfrage unverändert ist. Nachrichten und Grenzen beschreibt der Kopf von [js/translate.js](js/translate.js).
 - **Nur angemeldet eintragen:** Eigene Vokabeln eintragen, ändern, löschen und eine Sicherung einlesen geht nur eingebettet in die Elternseite aus `parentOrigin`, also angemeldet. Allein aufgerufen kann man nur lernen, ohne `parentOrigin` immer. Lernen und Herunterladen gehen immer.
 
 Die Seite kommt ohne Inline-Skripte und Inline-Styles aus und läuft daher unter einer strengen Content-Security-Policy (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'`).
@@ -63,7 +65,7 @@ Die Seite kommt ohne Inline-Skripte und Inline-Styles aus und läuft daher unter
 ## Entwickeln
 
 ```sh
-npm test    # Lernlogik, Speicher und Abgleich, mit node:test (Node 22), ohne Abhängigkeiten
+npm test    # Lernlogik, Speicher, Abgleich und Übersetzung, mit node:test (Node 22), ohne Abhängigkeiten
 ```
 
 | Datei | Inhalt |
@@ -73,6 +75,7 @@ npm test    # Lernlogik, Speicher und Abgleich, mit node:test (Node 22), ohne Ab
 | `js/model.js` | Lernlogik: Hot-Rotation, Stapel, eigene Vokabeln, Zusammenführen |
 | `js/store.js` | Speicher im Browser, mit Versionsnummer |
 | `js/sync.js` | Abgleich mit einer einbettenden Seite |
+| `js/translate.js` | Übersetzung über die einbettende Seite: Warteschlange mit Grenzen |
 | `js/config.js` | Einstellungen für den Betrieb |
 | `vocabulary.js` | Grundwortschatz Deutsch, Spanisch, Französisch |
 | `tests/` | Tests |

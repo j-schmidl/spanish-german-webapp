@@ -10,8 +10,13 @@
  *                 Leer: Es gibt keine Anmeldung. Man kann nur lernen, der Lernstand bleibt im Browser.
  *   loginUrl      Ziel des Links „Anmelden“, wenn die App allein aufgerufen wird. Leer: parentOrigin.
  *                 Sind beide leer, fehlt der Link.
+ *   translateLanguages
+ *                 Sprachen, für die die einbettende Seite fehlende Seiten eigener Vokabeln übersetzt
+ *                 (Nachrichten im Kopf von js/translate.js). Fehlt die Angabe: ['es']. Leer: keine
+ *                 Übersetzung. Ohne Anmeldung wird nie übersetzt.
  */
 window.VokabelConfig = {
   parentOrigin: '',
   loginUrl: '',
+  translateLanguages: ['es'],
 };
