@@ -76,7 +76,7 @@
     for (const o of own) {
       cards.push({
         id: o.id, lang, word: o.word || '', de: o.de || '', note: o.note || '', own: true, added: o.added,
-        example: o.example || '', example_de: o.example_de || '', translated: o.translated || '',
+        example: o.example || '', example_de: o.example_de || '', lemma: o.lemma || '', translated: o.translated || '',
       });
     }
     cards.forEach((card, i) => { card.nr = i + 1; });

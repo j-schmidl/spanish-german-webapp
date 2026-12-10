@@ -8,6 +8,8 @@
 
   const M = window.VokabelModel;
   const VOCAB = vocabularyData; // aus vocabulary.js
+  const VERBS = typeof verbData !== 'undefined' ? verbData : null; // aus verben.js: Konjugationen
+  const V = window.VokabelVerbs;
   const LANG_NAMES = { es: 'Spanisch', fr: 'Französisch' };
   const STATUS_LABEL = { new: 'Neu', hot: 'Hot', known: 'Gekonnt' };
   const FILTER_LABEL = { all: 'Alle', hot: 'Hot', new: 'Neu', known: 'Gekonnt', own: 'Eigene', incomplete: 'Ohne Übersetzung' };
@@ -67,6 +69,10 @@
   // Wird eine fehlende Seite in dieser Sprache von selbst übersetzt?
   function autoTranslates(l) {
     return !!translator && TRANSLATE.includes(l);
+  }
+
+  function hasTable(card) {
+    return !!VERBS && !!card && V.has(VERBS, card.lang, card.id);
   }
 
   // Für alles, was eigene Vokabeln anlegt oder ändert: gesperrt ohne Anmeldung.
@@ -262,10 +268,14 @@
     $('card-back').lang = toDe ? 'de' : lang();
     $('card-back').hidden = !flipped;
     const example = card.example && card.example_de ? `${card.example} – ${card.example_de}` : card.example;
-    const extra = [card.note, example].filter(Boolean).join(' · ');
+    const base = card.lemma && M.matchKey(card.lemma) !== M.matchKey(card.word) ? `Grundform: ${card.lemma}` : '';
+    const extra = [base, card.note, example].filter(Boolean).join(' · ');
     $('card-note').textContent = extra;
     $('card-note').hidden = !flipped || !extra;
     $('card-hint').hidden = flipped;
+    // Erst nach dem Umdrehen: Die Tabelle verriete sonst die Antwort.
+    $('btn-konj').hidden = !flipped || !hasTable(card);
+    $('btn-konj').textContent = `Konjugation von ${card.word}`;
     $('card').setAttribute('aria-expanded', String(flipped));
     const status = M.statusOf(state, lang(), card.id);
     $('card-status').textContent = STATUS_LABEL[status] + (card.own ? ' · eigene' : '');
@@ -609,6 +619,7 @@
     if (card.note) text.append(el('span', 'row-note', card.note));
     const side = el('div', 'row-side');
     side.append(el('span', 'row-nr', 'Nr. ' + card.nr));
+    if (hasTable(card)) side.append(button('btn btn-small', 'Konjugation', { konj: card.id }));
     if (M.isComplete(card)) {
       const select = el('select', 'row-status');
       select.setAttribute('aria-label', `Status von ${card.word}`);
@@ -736,6 +747,62 @@
     return true;
   }
 
+  /* ---------- Konjugation ---------- */
+
+  let konjOpener = null; // Element, das die Tabelle geöffnet hat: bekommt danach den Fokus zurück
+
+  function openKonj(id, opener) {
+    const t = VERBS && id ? V.table(VERBS, lang(), id) : null;
+    if (!t) return;
+    const card = cardMap().get(id);
+    konjOpener = opener || null;
+    $('konj-title').textContent = t.inf;
+    $('konj-title').lang = lang();
+    const sub = $('konj-sub');
+    sub.replaceChildren();
+    if (card && card.de) sub.append(el('span', null, card.de), ' · ');
+    const ger = el('span', t.irrGer ? 'irr' : null, `Gerundio ${t.ger}`);
+    const part = el('span', t.irrPart ? 'irr' : null, `Participio ${t.part}`);
+    ger.lang = lang();
+    part.lang = lang();
+    sub.append(ger, ' · ', part);
+    const blocks = t.tenses.map((tense) => {
+      const box = el('section', 'konj-tense');
+      const head = el('h3', null, tense.name);
+      if (tense.nameEs) {
+        const es = el('span', 'konj-es', tense.nameEs);
+        es.lang = lang();
+        head.append(' ', es);
+      }
+      const rows = el('table', 'konj-table');
+      for (const form of tense.forms) {
+        if (!form) continue;
+        const tr = el('tr');
+        const th = el('th', null, form.person);
+        th.scope = 'row';
+        th.lang = lang();
+        const td = el('td');
+        const text = button('konj-form' + (form.irr ? ' irr' : ''), form.text);
+        text.lang = lang();
+        td.append(text);
+        tr.append(th, td);
+        rows.append(tr);
+      }
+      box.append(head, rows);
+      return box;
+    });
+    $('konj-body').replaceChildren(...blocks);
+    $('konj').hidden = false;
+    $('konj').scrollTop = 0;
+    $('konj-close').focus();
+  }
+
+  function closeKonj() {
+    $('konj').hidden = true;
+    if (konjOpener && document.contains(konjOpener)) konjOpener.focus({ preventScroll: true });
+    konjOpener = null;
+  }
+
   /* ---------- Ereignisse ---------- */
 
   function bind() {
@@ -774,6 +841,16 @@
     $('btn-skip').addEventListener('click', () => answer('skip'));
     $('btn-undo').addEventListener('click', undoAnswer);
     $('btn-stop').addEventListener('click', stopRun);
+    $('btn-konj').addEventListener('click', () => openKonj(run && run.current, $('btn-konj')));
+    $('konj-close').addEventListener('click', closeKonj);
+    $('konj-cover').addEventListener('change', () => {
+      $('konj').classList.toggle('konj-covered', $('konj-cover').checked);
+      for (const form of document.querySelectorAll('.konj-form.shown')) form.classList.remove('shown');
+    });
+    $('konj-body').addEventListener('click', (event) => {
+      const form = event.target.closest('.konj-form');
+      if (form) form.classList.toggle('shown');
+    });
     $('done-again').addEventListener('click', () => startDeck(`${run.title} · Nochmal`, cardsFromIds(run.again)));
     $('done-repeat').addEventListener('click', () => startDeck(run.title, cardsFromIds(run.ids)));
     $('done-hot').addEventListener('click', startHot);
@@ -819,9 +896,10 @@
 
     // Knöpfe in Zeilen, die neu gezeichnet werden: an einer Stelle abfangen.
     document.addEventListener('click', (event) => {
-      const target = event.target.closest('[data-edit], [data-remove], [data-hot]');
+      const target = event.target.closest('[data-edit], [data-remove], [data-hot], [data-konj]');
       if (!target) return;
-      if (target.dataset.edit) startEdit(target.dataset.edit);
+      if (target.dataset.konj) openKonj(target.dataset.konj, target);
+      else if (target.dataset.edit) startEdit(target.dataset.edit);
       else if (target.dataset.remove) removeCard(target.dataset.remove);
       else {
         M.setStatus(state, lang(), target.dataset.hot, 'hot', now(), { front: true });
@@ -837,6 +915,10 @@
     });
 
     document.addEventListener('keydown', (event) => {
+      if (!$('konj').hidden) {
+        if (event.key === 'Escape') closeKonj();
+        return;
+      }
       if (view !== 'lernen' || !run || run.done) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.target.closest('input, select, textarea')) return;
