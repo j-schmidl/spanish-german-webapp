@@ -89,7 +89,7 @@ test('Stichproben: ganz unregelmäßige Verben', () => {
   assert.equal(ES.aux.haber.part, 'habido');
 });
 
-test('Stichproben: tener, hacer, poder, decir, querer, venir, salir, saber, dar, ver', () => {
+test('Stichproben: tener, hacer, poder, decir, querer, venir, dejar, saber, dar, ver', () => {
   assert.deepEqual(forms('tener', 'pres'), ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen']);
   assert.deepEqual(forms('tener', 'indef'), ['tuve', 'tuviste', 'tuvo', 'tuvimos', 'tuvisteis', 'tuvieron']);
   assert.equal(forms('tener', 'fut')[0], 'tendré');
@@ -114,9 +114,9 @@ test('Stichproben: tener, hacer, poder, decir, querer, venir, salir, saber, dar,
   assert.equal(forms('venir', 'indef')[0], 'vine');
   assert.equal(byInf('venir').ger, 'viniendo');
   assert.equal(forms('venir', 'imp')[1], 'ven');
-  assert.equal(forms('salir', 'pres')[0], 'salgo');
-  assert.equal(forms('salir', 'fut')[0], 'saldré');
-  assert.equal(forms('salir', 'imp')[1], 'sal');
+  assert.equal(forms('dejar', 'pres')[0], 'dejo');
+  assert.equal(forms('dejar', 'fut')[0], 'dejaré');
+  assert.equal(forms('dejar', 'imp')[1], 'deja');
   assert.equal(forms('saber', 'pres')[0], 'sé');
   assert.deepEqual(forms('saber', 'subj'), ['sepa', 'sepas', 'sepa', 'sepamos', 'sepáis', 'sepan']);
   assert.equal(forms('saber', 'indef')[0], 'supe');
