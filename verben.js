@@ -655,11 +655,11 @@ const verbData = {
         "irr": { "indef": [0], "subj": [0, 1, 2, 3, 4, 5], "imp": [2, 3, 5] }
       },
       "g104": {
-        "inf": "salir",
-        "ger": "saliendo",
-        "part": "salido",
-        "t": { "pres": ["salgo", "sales", "sale", "salimos", "salís", "salen"], "indef": ["salí", "saliste", "salió", "salimos", "salisteis", "salieron"], "imperf": ["salía", "salías", "salía", "salíamos", "salíais", "salían"], "fut": ["saldré", "saldrás", "saldrá", "saldremos", "saldréis", "saldrán"], "cond": ["saldría", "saldrías", "saldría", "saldríamos", "saldríais", "saldrían"], "subj": ["salga", "salgas", "salga", "salgamos", "salgáis", "salgan"], "imp": [null, "sal", "salga", "salgamos", "salid", "salgan"] },
-        "irr": { "pres": [0], "fut": [0, 1, 2, 3, 4, 5], "cond": [0, 1, 2, 3, 4, 5], "subj": [0, 1, 2, 3, 4, 5], "imp": [1, 2, 3, 5] }
+        "inf": "dejar",
+        "ger": "dejando",
+        "part": "dejado",
+        "t": { "pres": ["dejo", "dejas", "deja", "dejamos", "dejáis", "dejan"], "indef": ["dejé", "dejaste", "dejó", "dejamos", "dejasteis", "dejaron"], "imperf": ["dejaba", "dejabas", "dejaba", "dejábamos", "dejabais", "dejaban"], "fut": ["dejaré", "dejarás", "dejará", "dejaremos", "dejaréis", "dejarán"], "cond": ["dejaría", "dejarías", "dejaría", "dejaríamos", "dejaríais", "dejarían"], "subj": ["deje", "dejes", "deje", "dejemos", "dejéis", "dejen"], "imp": [null, "deja", "deje", "dejemos", "dejad", "dejen"] },
+        "irr": {}
       },
       "g105": {
         "inf": "quedarse",
